@@ -104,23 +104,23 @@ class TripController extends Controller
     public function simpan(Request $request)
     {
         $rules = [
-            // 'trip_name'  => 'required',
-            // 'trip_category'  => 'required',
-            // 'trip_country'  => 'required',
-            // 'trip_description'  => 'required',
-            // 'trip_price'  => 'required',
-            // 'trip_images'  => 'required|image|mimes:jpeg,jpg,png,svg|max:5120',
+            'trip_name'  => 'required',
+            'trip_category'  => 'required',
+            'trip_country'  => 'required',
+            'trip_description'  => 'required',
+            'trip_price'  => 'required',
+            'trip_images'  => 'required|image|mimes:jpeg,jpg,png,svg|max:5120',
         ];
 
         $messages = [
-            // 'trip_name.required'   => 'Nama Trip wajib diisi.',
-            // 'trip_category.required'   => 'Kategori File wajib diisi.',
-            // 'trip_country.required'   => 'Negara wajib diisi.',
-            // 'trip_description.required'   => 'Deskripsi wajib diisi.',
-            // 'trip_price.required'   => 'Price wajib diisi.',
-            // 'trip_images.required'   => 'Upload Image wajib diisi.',
-            // 'trip_images.mimes'   => 'Upload Image harus extensi .jpeg/.jpg',
-            // 'trip_images.max'   => 'Upload Image maksimal 5MB',
+            'trip_name.required'   => 'Nama Trip wajib diisi.',
+            'trip_category.required'   => 'Kategori File wajib diisi.',
+            'trip_country.required'   => 'Negara wajib diisi.',
+            'trip_description.required'   => 'Deskripsi wajib diisi.',
+            'trip_price.required'   => 'Price wajib diisi.',
+            'trip_images.required'   => 'Upload Image wajib diisi.',
+            'trip_images.mimes'   => 'Upload Image harus extensi .jpeg/.jpg',
+            'trip_images.max'   => 'Upload Image maksimal 5MB',
         ];
 
         $validator = Validator::make($request->all(), $rules, $messages);
@@ -264,30 +264,39 @@ class TripController extends Controller
             return redirect()->back()->with('error','Trip Tidak Ditemukan');
         }
 
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_FRESH_CONNECT  => true,
-            CURLOPT_URL            => 'https://www.apicountries.com/countries',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HEADER         => false,
-            // CURLOPT_HTTPHEADER     => ['Authorization: Bearer '.$apiKey],
-            CURLOPT_FAILONERROR    => false,
-            CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4
-        ));
+        // $curl = curl_init();
+        // curl_setopt_array($curl, array(
+        //     CURLOPT_FRESH_CONNECT  => true,
+        //     CURLOPT_URL            => 'https://www.apicountries.com/countries',
+        //     CURLOPT_RETURNTRANSFER => true,
+        //     CURLOPT_HEADER         => false,
+        //     // CURLOPT_HTTPHEADER     => ['Authorization: Bearer '.$apiKey],
+        //     CURLOPT_FAILONERROR    => false,
+        //     CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4
+        // ));
 
-        $response = curl_exec($curl);
-        // dd($response);
-        $error = curl_error($curl);
+        // $response = curl_exec($curl);
+        // // dd($response);
+        // $error = curl_error($curl);
 
-        curl_close($curl);
+        // curl_close($curl);
 
-        if (empty($response)) {
-            $data['countries'] = [];
-        }else{
-            $data['countries'] = json_decode($response);
-        }
+        // if (empty($response)) {
+        //     $data['countries'] = [];
+        // }else{
+        //     $data['countries'] = json_decode($response);
+        // }
 
         // dd($data['countries']);
+
+        $data['countries'] = [
+            [
+                'name' => 'Indonesia',
+            ],
+            [
+                'name' => 'English',
+            ],
+        ];
 
         return view('backend.trips.edit',$data);
 
@@ -301,17 +310,18 @@ class TripController extends Controller
             'trip_country'  => 'required',
             'trip_description'  => 'required',
             'trip_price'  => 'required',
-            'trip_images'  => 'image|mimes:jpeg,jpg,png,svg|max:2048',
+            'trip_images'  => 'image|mimes:jpeg,jpg,png,svg|max:5120',
         ];
 
         $messages = [
             'trip_name.required'   => 'Nama Trip wajib diisi.',
-            'trip_category.required'   => 'Kategori wajib diisi.',
+            'trip_category.required'   => 'Kategori File wajib diisi.',
             'trip_country.required'   => 'Negara wajib diisi.',
             'trip_description.required'   => 'Deskripsi wajib diisi.',
             'trip_price.required'   => 'Price wajib diisi.',
+            // 'trip_images.required'   => 'Upload Image wajib diisi.',
             'trip_images.mimes'   => 'Upload Image harus extensi .jpeg/.jpg',
-            'trip_images.max'   => 'Upload Image maksimal 2MB',
+            'trip_images.max'   => 'Upload Image maksimal 5MB',
         ];
 
         $validator = Validator::make($request->all(), $rules, $messages);
@@ -325,14 +335,24 @@ class TripController extends Controller
 
             // dd($request->all());
 
-            $input['trip_name'] = $request->trip_name;
             $input['trip_category'] = $request->trip_category;
-            $input['trip_country'] = $request->trip_country;
+            $input['trip_name'] = $request->trip_name;
+            $input['trip_meeting_poin'] = $request->trip_meeting_poin;
             $input['trip_description'] = $request->trip_description;
+            $input['trip_country'] = $request->trip_country;
+            $input['trip_type'] = $request->trip_type;
+            $input['trip_maxGuest'] = $request->trip_maxGuest;
+            $input['trip_minAge'] = $request->trip_minAge;
+            $input['trip_duration'] = $request->trip_duration;
             $input['trip_price'] = $request->trip_price;
-            $input['trip_experience'] = json_encode($request->experience);
-            $input['trip_facilities'] = json_encode($request->facilities);
-            $input['trip_tour_plan'] = json_encode($request->tour_plants);
+            $input['trip_location'] = $request->trip_location;
+            $input['trip_experience'] = json_encode($request->trip_experience);
+            $input['trip_facilities'] = json_encode($request->trip_facilities);
+            $input['trip_tour_plan'] = json_encode($request->trip_tour_plan);
+            $input['trip_include'] = json_encode($request->trip_include);
+            $input['trip_exclude'] = json_encode($request->trip_exclude);
+            $input['trip_faq'] = json_encode($request->trip_faq);
+            $input['trip_language'] = json_encode($request->trip_language);
 
             if ($request->file('trip_images')) {
                 // $deleteTripImage = parse_url($trip->trip_images);
@@ -402,7 +422,8 @@ class TripController extends Controller
 
             if ($trip) {
                 foreach ($request->extra as $key => $extra) {
-                    $cekTripExtra = $this->trip_extra->where('id',$extra['id'])->where('trip_id',$trip->id)->first();
+                    $cekTripExtra = $this->trip_extra->where('id',$extra['extra_id'])->where('trip_id',$trip->id)->first();
+                    // dd($cekTripExtra);
                     if (empty($cekTripExtra)) {
                         $this->trip_extra->create([
                             'trip_id' => $trip->id,
