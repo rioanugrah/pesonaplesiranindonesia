@@ -9,6 +9,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title')</title>
+    <meta name="title" content="@yield('title')">
     <meta name="description" content="@yield('description')">
     <meta name="robots" content="follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:standard">
     <meta name="theme-color" content="#ff7b00">

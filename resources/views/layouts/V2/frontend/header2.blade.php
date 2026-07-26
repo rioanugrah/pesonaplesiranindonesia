@@ -37,12 +37,19 @@
             </div>
             <div class="header-ct-right flex-end gap-4 z-5">
                 <ul class="wrap-login-menu">
+                    @auth
                     <li class="login">
                         <span class="icon icon-user"></span>
-                        <a href="#">Login</a>
-                        /
-                        <a href="#">Register</a>
+                        <a href="{{ auth()->user()->hasRole('Administrator') == true  ? route('admin.home') : route('user.home') }}">{{ auth()->user()->name }}</a>
                     </li>
+                    @else
+                    <li class="login">
+                        <span class="icon icon-user"></span>
+                        <a href="{{ route('login') }}">Login</a>
+                        /
+                        <a href="{{ route('register') }}">Register</a>
+                    </li>
+                    @endauth
                 </ul>
                 <div class="toggle-mobile">
                     <span class="icon icon-list"></span>

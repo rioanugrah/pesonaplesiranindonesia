@@ -20,6 +20,19 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
     });
     
     Route::group(['middleware' => 'auth'], function () {
+        Route::controller(App\Http\Controllers\V2\FrontendController::class)->group(function () {
+            Route::prefix('checkout')->group(function(){
+                Route::post('{id}/{trip_code}', 'checkout')->name('frontend.checkout')->middleware('verified');
+                Route::post('{id}/{trip_code}/simpan', 'checkout_simpan')->name('frontend.checkout.simpan')->middleware('verified');
+            });
+        });
+
+        Route::controller(App\Http\Controllers\V2\FrontendController::class)->group(function () {
+            Route::prefix('payment')->group(function () {
+                Route::get('status', 'payment_success')->name('frontend.paymentSuccess');
+            });
+        });
+
         Route::group(['middleware' => ['role:Administrator', 'LogVisits']], function(){
             Route::prefix('admin')->group(function(){
                 Route::get('home', [App\Http\Controllers\HomeController::class, 'index'])->name('admin.home')->middleware('verified');
@@ -86,6 +99,23 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
                 Route::controller(App\Http\Controllers\VisitorController::class)->group(function () {
                     Route::prefix('visitors')->group(function(){
                         Route::get('/', 'index')->name('admin.visitor')->middleware('verified');
+                    });
+                });
+            });
+        });
+
+        Route::group(['middleware' => ['role:Users','LogVisits']], function(){
+            Route::prefix('my-dashboard')->group(function(){
+                Route::controller(App\Http\Controllers\V2\HomeController::class)->group(function () {
+                    Route::get('home', 'index_user')->name('user.home')->middleware('verified');
+                    Route::prefix('booking')->group(function(){
+                        Route::get('{id}/{booking_code}', 'booking_detail_user')->name('user.booking.detail')->middleware('verified');
+                        Route::get('{id}/{booking_code}/pdf', 'booking_pdf_user')->name('user.booking.pdf')->middleware('verified');
+                    });
+                });
+                Route::controller(App\Http\Controllers\BookingController::class)->group(function () {
+                    Route::prefix('bookings')->group(function(){
+                        Route::get('{id}/cetak-tiket', 'cetakTiket')->name('user.booking.cetakTiket')->middleware('verified');
                     });
                 });
             });

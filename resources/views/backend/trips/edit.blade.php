@@ -51,6 +51,7 @@
                                 <a class="nav-link py-2" id="language-tab" data-bs-toggle="tab" href="#language">Language</a>
                                 <a class="nav-link py-2" id="upload-gallery-tab" data-bs-toggle="tab" href="#upload-gallery">Upload Gallery</a>
                                 <a class="nav-link py-2" id="step3-tab" data-bs-toggle="tab" href="#step3">Faq</a>
+                                <a class="nav-link py-2" id="schedule-tab" data-bs-toggle="tab" href="#schedule">Schedules</a>
                             </div>
                         </nav>
                         <div class="tab-content" id="nav-tabContent">
@@ -83,6 +84,9 @@
                             </div>
                             <div class="tab-pane" id="step3">
                                 @include('backend.trips.stepsEdit.step3')
+                            </div>
+                            <div class="tab-pane" id="schedule">
+                                @include('backend.trips.stepsEdit.schedule')
                             </div>
                         </div>
                     </form>

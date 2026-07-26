@@ -298,6 +298,12 @@ class TripController extends Controller
             ],
         ];
 
+        $data['schedules'] = $this->tripSchedule->where('trip_id',$id)
+                                                ->whereDate('trip_date','>=',Carbon::now())
+                                                ->whereMonth('trip_date','>=',Carbon::now())
+                                                ->whereYear('trip_date','>=',Carbon::now())
+                                                ->get();
+
         return view('backend.trips.edit',$data);
 
     }
@@ -332,6 +338,8 @@ class TripController extends Controller
             if (empty($trip)) {
                 return redirect()->back()->with('error','Trip Tidak Ditemukan');
             }
+
+            // dd($request->all());
 
             // dd($request->all());
 
@@ -437,6 +445,34 @@ class TripController extends Controller
                         ]);
                     }
                 }
+
+                $schedules = $this->tripSchedule->where('trip_id',$id)
+                                                ->whereIn('trip_date',$request->trip_date)
+                                                ->get();
+
+                                                // dd($schedules);
+                foreach ($schedules as $key => $schedule) {
+                    $schedule->update([
+                        // 'trip_times' => json_encode([
+                        //     $request[]
+                        // ])
+                        'trip_time' => json_encode([
+                            $request['trip_time'][0][$key],
+                            $request['trip_time'][1][$key],
+                            $request['trip_time'][2][$key],
+                        ]),
+                        'trip_prices' => [
+                            'prices' => [
+                                'adult' => $request['adult'][$key],
+                                'children' => $request['children'][$key]
+                            ]
+                        ],
+                        'is_active' => $request['is_active'][$key]
+                    ]);
+                }
+
+                // $this->tripSchedule->where('trip_id',$)
+                dd('OK');
                 return redirect()->route('admin.trip')->with('success','Trip '.$input['trip_name'].' Berhasil Diupdate');
             }
 

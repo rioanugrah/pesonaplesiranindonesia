@@ -288,7 +288,8 @@
                         data-wow-duration="1s" data-wow-delay="0.2s">
                         <div class="tf-booking-sidebar">
                             <div class="tf-form-book booking-form">
-                                <form id="trip-booking-form" action="/checkout.html" method="get" novalidate>
+                                <form id="trip-booking-form" action="{{ route('frontend.checkout.simpan',['id' => $trip_detail->id, 'trip_code' => $trip_detail->trip_code ]) }}" method="post" novalidate>
+                                    @csrf
                                     <div class="form-topic h3">Book Your Tour</div>
                                     <div class="booking-form">
                                         <div class="form-group">
@@ -392,7 +393,7 @@
                                                         <select name="method" class="form-control" id="paymentMethod">
                                                             <option value="">-- Select Method --</option>
                                                             @foreach ($listPayments as $item)
-                                                                <option value="{{ $item->code.'|'.$item->total_fee->flat }}">{{ $item->name }}</option>
+                                                                <option value="{{ $item->code.'|'.$item->total_fee->flat.'|'.$item->total_fee->percent }}">{{ $item->name }}</option>
                                                             @endforeach
                                                         </select>
                                                     </div>
