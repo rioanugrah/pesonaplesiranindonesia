@@ -77,6 +77,8 @@
         <select name="trip_location" class="form-control" id="">
             <option value="">-- Pilih Location --</option>
             <option value="Bromo Mountain" {{ old('trip_location') == 'Bromo Mountain' ? 'selected' : null }}>Bromo Mountain</option>
+            <option value="Kawah Ijen" {{ old('trip_location') == 'Kawah Ijen' ? 'selected' : null }}>Kawah Ijen</option>
+            <option value="Pantai" {{ old('trip_location') == 'Pantai' ? 'selected' : null }}>Pantai</option>
         </select>
     </div>
 </div>
