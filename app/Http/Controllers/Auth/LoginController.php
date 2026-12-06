@@ -47,12 +47,12 @@ class LoginController extends Controller
         // return redirect('/dashboard');
         // return redirect()->intended('');
         if (\Auth::user()->hasRole('Administrator')) {
-            return redirect(route('admin.home'));
+            return redirect(route('admin.dashboard'));
         }elseif(\Auth::user()->hasRole('Partnership')) {
             return redirect(route('member.dashboard'));
         }
         else{
-            return redirect(route('user.home'));
+            return redirect(route('b.home'));
         }
     }
 

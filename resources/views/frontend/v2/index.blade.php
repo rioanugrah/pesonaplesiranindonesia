@@ -44,7 +44,7 @@
                     </div>
                     <!-- Slide-1 -->
                     <div class="swiper-slide home-3">
-                        <div class="box-banner box-banner-7" style="background-image: url({{ asset('frontend/') }}/assets/img/slider/02.jpg);">
+                        <div class="box-banner box-banner-7" style="background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 10%, rgba(0, 0, 0, 0) 30%), url({{ asset('frontend/') }}/assets/img/slider/02.jpg);">
                             <div class="container">
                                 <div class="box-title">
                                     <div class="h3 text-white">There is always a way for away</div>
@@ -64,7 +64,7 @@
                     </div>
                     <!-- Slide-2 -->
                     <div class="swiper-slide home-3">
-                        <div class="box-banner box-banner-8" style="background-image: url({{ asset('frontend/') }}/assets/img/slider/03.jpg);">
+                        <div class="box-banner box-banner-8" style="background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 10%, rgba(0, 0, 0, 0) 30%), url({{ asset('frontend/') }}/assets/img/slider/03.jpg);">
                             <div class="container">
                                 <div class="box-title">
                                     <div class="h3 text-white">Pesona Plesiran Indonesia</div>
@@ -84,7 +84,7 @@
                     </div>
                     <!-- Slide-3 -->
                     <div class="swiper-slide home-3">
-                        <div class="box-banner box-banner-9" style="background-image: url({{ asset('frontend/') }}/assets/img/slider/05.jpg);">
+                        <div class="box-banner box-banner-9" style="background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 10%, rgba(0, 0, 0, 0) 30%), url({{ asset('frontend/') }}/assets/img/slider/05.jpg);">
                             <div class="container">
                                 <div class="box-title">
                                     <div class="h3 text-white">Pesona Plesiran Indonesia</div>
@@ -256,138 +256,10 @@
                                         </div>
                                     </div>
                                     <div class="box-btn-filter">
-                                        <div class="box-filter">
-                                            <a href="#" class="tf-btn hover-1 btn-1">
-                                                <img src="{{ asset('fe') }}/images/icons/advanced.svg" alt="icon">
-                                            </a>
-                                        </div>
                                         <button type="submit" class="tf-btn primary hover-1 btn-1">
                                             <i class="icon icon-search"></i>
                                             <span>Search</span>
                                         </button>
-                                    </div>
-                                </div>
-                                <div class="advanced-form left-1">
-                                    <div class="group-price">
-                                        <div class="box-title-price">
-                                            <span class="title-price">Price</span>
-                                            <div class="caption-price">
-                                                <span class="slider-range-value1"> $0 </span>
-                                                <span>-</span>
-                                                <span class="slider-range-value2"> $10,000 </span>
-                                            </div>
-                                        </div>
-                                        <div  class="slider-range"></div>
-                                        <div class="slider-labels">
-                                            <div>
-                                                <input type="hidden" name="min-value" value="">
-                                                <input type="hidden" name="max-value" value="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="group-checkbox">
-                                        <div class="title-checkbox">Amentities</div>
-                                        <div class="group-amentities">
-                                            <div class="box-amentities">
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="convenience">
-                                                    <label for="convenience" class="text-amenities">Convenience</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="cost-effective">
-                                                    <label for="cost-effective"
-                                                        class="text-amenities">Cost-effective</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="social-interaction">
-                                                    <label for="social-interaction" class="text-amenities">Social
-                                                        Interaction</label>
-                                                </div>
-                                            </div>
-                                            <div class="box-amentities">
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="safety-security">
-                                                    <label for="safety-security" class="text-amenities">Safety and
-                                                        Security</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="variety-experiences">
-                                                    <label for="variety-experiences" class="text-amenities">Variety of
-                                                        Experiences</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="less-stress">
-                                                    <label for="less-stress" class="text-amenities">Less Stress</label>
-                                                </div>
-                                            </div>
-                                            <div class="box-amentities">
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="hassle-free-travel">
-                                                    <label for="hassle-free-travel" class="text-amenities">Hassle-Free
-                                                        Travel</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="cultural-immersion">
-                                                    <label for="cultural-immersion" class="text-amenities">Cultural
-                                                        Immersion</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="time-efficiency">
-                                                    <label for="time-efficiency" class="text-amenities">Time
-                                                        Efficiency</label>
-                                                </div>
-                                            </div>
-                                            <div class="box-amentities">
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="unique-experiences">
-                                                    <label for="unique-experiences" class="text-amenities">Unique
-                                                        Experiences</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="peace-of-mind">
-                                                    <label for="peace-of-mind" class="text-amenities">Peace of
-                                                        Mind</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="educational-value">
-                                                    <label for="educational-value" class="text-amenities">Educational
-                                                        Value</label>
-                                                </div>
-                                            </div>
-                                            <div class="box-amentities">
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="group-discounts">
-                                                    <label for="group-discounts" class="text-amenities">Group
-                                                        Discounts</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="romantic-atmosphere">
-                                                    <label for="romantic-atmosphere" class="text-amenities">Romantic
-                                                        Atmosphere</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="flexibility">
-                                                    <label for="flexibility" class="text-amenities">Flexibility</label>
-                                                </div>
-                                            </div>
-                                            <div class="box-amentities">
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="stress-relief">
-                                                    <label for="stress-relief" class="text-amenities">Stress
-                                                        Relief</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="scenic-views">
-                                                    <label for="scenic-views" class="text-amenities">Scenic
-                                                        Views</label>
-                                                </div>
-                                                <div class="amenities-item">
-                                                    <input type="checkbox" class="tf-checkbox" id="expert-guidance">
-                                                    <label for="expert-guidance" class="text-amenities">Expert
-                                                        Guidance</label>
-                                                </div>
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
                             </form>

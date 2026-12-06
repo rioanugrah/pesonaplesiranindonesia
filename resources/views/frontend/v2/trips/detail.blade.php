@@ -20,8 +20,6 @@
             //     $calendarData,
             //     $trip_schedule->trip_date
             // );
-
-
         }
 
         // dd($calendarData);
@@ -580,7 +578,7 @@
                 }) || availableDates[0] || formatDate(today);
 
             let selectedDateString = '';
-            let mainCalendarDate = isoToLocalDate(firstFutureDate) || new Date(today);
+            let mainCalendarDate = new Date(today);
             let sidebarCalendarDate = new Date(mainCalendarDate);
 
             /*
