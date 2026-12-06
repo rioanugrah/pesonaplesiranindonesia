@@ -89,8 +89,6 @@
         class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-6 space-y-2 shadow-xl">
         <a href="{{ route('frontend.index') }}"
             class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-600 bg-brand-50">Beranda</a>
-        <a href="#paket"
-            class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Paket Wisata</a>
         <a href="{{ route('frontend.tentangKami') }}"
             class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Tentang Kami</a>
         <a href="#testimoni"
