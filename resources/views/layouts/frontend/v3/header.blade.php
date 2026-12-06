@@ -64,7 +64,7 @@
 
             <!-- Auth & Action Buttons -->
             <div class="hidden md:flex items-center space-x-3">
-                <button onclick="openAuthModal()"
+                <button onclick="window.location.href='{{ route('login') }}'"
                     class="px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-brand-600 rounded-xl hover:bg-slate-100 transition">
                     Login / Register
                 </button>
@@ -96,7 +96,7 @@
         <a href="#kontak"
             class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Hubungi Kami</a>
         <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
-            <button onclick="openAuthModal()"
+            <button onclick="window.location.href='{{ route('login') }}'"
                 class="w-full py-2.5 text-sm font-semibold text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50">
                 Login / Register
             </button>

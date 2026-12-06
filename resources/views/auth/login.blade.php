@@ -84,7 +84,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <!-- Brand Logo -->
-                <a href="#" class="flex items-center gap-3 group">
+                <a href="{{ route('frontend.index') }}" class="flex items-center gap-3 group">
                     <img src="{{ asset('frontend/assets/img/logo/logo_plesiran_black.webp') }}" width="200" alt="Logo Pesona Plesiran Indonesia">
                 </a>
 
@@ -94,7 +94,7 @@
                         <i data-lucide="headphones" class="w-4 h-4"></i>
                         <span>Bantuan Admin</span>
                     </a>
-                    <a href="#" onclick="showToast('Kembali ke Beranda Pesona Plesiran Indonesia')" class="px-4 py-2 rounded-xl border border-slate-200 hover:border-brand-500 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+                    <a href="{{ route('frontend.index') }}" onclick="showToast('Kembali ke Beranda Pesona Plesiran Indonesia')" class="px-4 py-2 rounded-xl border border-slate-200 hover:border-brand-500 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                         <span>Beranda</span>
                     </a>
@@ -168,9 +168,9 @@
                     <button type="button" id="tab-login" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl bg-white text-brand-700 font-heading font-bold text-sm shadow-sm transition">
                         Masuk (Login)
                     </button>
-                    <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-slate-500 hover:text-slate-800 font-heading font-bold text-sm transition">
+                    {{-- <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-slate-500 hover:text-slate-800 font-heading font-bold text-sm transition">
                         Daftar Akun
-                    </button>
+                    </button> --}}
                 </div>
 
                 <!-- LOGIN FORM -->
@@ -215,7 +215,7 @@
                         <i data-lucide="log-in" class="w-4 h-4"></i>
                     </button>
 
-                    <!-- Divider -->
+                    {{-- <!-- Divider -->
                     <div class="relative py-3">
                         <div class="absolute inset-0 flex items-center">
                             <div class="w-full border-t border-slate-200"></div>
@@ -235,11 +235,11 @@
                             <i data-lucide="sparkles" class="w-4 h-4"></i>
                             <span>Masuk Akun Demo</span>
                         </button>
-                    </div>
+                    </div> --}}
                 </form>
 
                 <!-- REGISTER FORM -->
-                <form id="form-register" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-4">
+                {{-- <form id="form-register" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-4">
                     <div>
                         <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900">Buat Akun Baru</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1">Bergabunglah bersama ribuan Sahabat Plesiran Indonesia.</p>
@@ -290,10 +290,10 @@
                         <span>Daftar Sekarang</span>
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
                     </button>
-                </form>
+                </form> --}}
 
                 <!-- LOGGED IN DASHBOARD PREVIEW STATE -->
-                <div id="logged-in-panel" class="hidden space-y-5 text-center py-4">
+                {{-- <div id="logged-in-panel" class="hidden space-y-5 text-center py-4">
                     <div class="w-16 h-16 rounded-3xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto">
                         <i data-lucide="badge-check" class="w-9 h-9"></i>
                     </div>
@@ -324,7 +324,7 @@
                             <span>Keluar</span>
                         </button>
                     </div>
-                </div>
+                </div> --}}
             </div>
         </div>
     </main>
