@@ -7,7 +7,7 @@
         <!-- Header Form -->
         <div class="mb-6 flex items-center justify-between">
             <div>
-                <a href="{{ route('destinations.index') }}"
+                <a href="{{ route('admin.destinations.index') }}"
                     class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-800 transition">
                     &larr; Kembali ke Daftar
                 </a>
@@ -17,7 +17,7 @@
             </div>
         </div>
 
-        <form action="{{ isset($destination) ? route('destinations.update', $destination) : route('destinations.store') }}"
+        <form action="{{ isset($destination) ? route('admin.destinations.update', $destination) : route('destinations.store') }}"
             method="POST" enctype="multipart/form-data"
             class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
             @csrf
@@ -156,7 +156,7 @@
 
             <!-- Footer Tombol -->
             <div class="px-6 sm:px-8 py-4 bg-slate-50 border-t border-slate-200/80 flex items-center justify-end gap-3">
-                <a href="{{ route('destinations.index') }}"
+                <a href="{{ route('admin.destinations.index') }}"
                     class="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 rounded-xl transition">
                     Batal
                 </a>

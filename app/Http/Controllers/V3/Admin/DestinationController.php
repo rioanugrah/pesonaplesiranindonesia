@@ -126,7 +126,7 @@ class DestinationController extends Controller
         Destination::create($validated);
 
         return redirect()
-            ->route('destinations.index')
+            ->route('admin.destinations.index')
             ->with('success', 'Destinasi "' . $validated['name'] . '" berhasil ditambahkan!');
     }
 
@@ -203,7 +203,7 @@ class DestinationController extends Controller
         $destination->update($validated);
 
         return redirect()
-            ->route('destinations.index')
+            ->route('admin.destinations.index')
             ->with('success', 'Perubahan pada "' . $destination->name . '" berhasil disimpan!');
     }
 
@@ -231,7 +231,7 @@ class DestinationController extends Controller
         $destination->delete();
 
         return redirect()
-            ->route('destinations.index')
+            ->route('admin.destinations.index')
             ->with('success', "Destinasi \"{$name}\" telah dihapus permanen.");
     }
 

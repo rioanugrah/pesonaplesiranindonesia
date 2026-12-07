@@ -133,7 +133,7 @@
         {{-- FILTER PAKET --}}
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
 
-            <form action="{{ route('tour-packages.index') }}" method="GET"
+            <form action="{{ route('admin.tour-packages.index') }}" method="GET"
                 class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
 
                 {{-- PENCARIAN --}}

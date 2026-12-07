@@ -107,7 +107,7 @@ class TourPackageController extends Controller
             });
 
             return redirect()
-                ->route('tour-packages.index')
+                ->route('admin.tour-packages.index')
                 ->with('success', 'Paket wisata berhasil ditambahkan.');
         } catch (\Throwable $e) {
             report($e);
@@ -136,7 +136,7 @@ class TourPackageController extends Controller
             });
 
             return redirect()
-                ->route('tour-packages.index')
+                ->route('admin.tour-packages.index')
                 ->with('success', 'Paket wisata berhasil diperbarui.');
         } catch (\Throwable $e) {
             report($e);
@@ -214,7 +214,7 @@ class TourPackageController extends Controller
             });
 
             return redirect()
-                ->route('tour-packages.index')
+                ->route('admin.tour-packages.index')
                 ->with('success', 'Paket wisata berhasil dihapus.');
         } catch (\Throwable $e) {
             report($e);

@@ -25,7 +25,7 @@
                     publikasi.</p>
             </div>
             <div class="flex items-center gap-3">
-                <a href="{{ route('destinations.create') }}"
+                <a href="{{ route('admin.destinations.create') }}"
                     class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-emerald-600/20 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
@@ -95,7 +95,7 @@
 
         <!-- Filter & Search Bar -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-            <form action="{{ route('destinations.index') }}" method="GET"
+            <form action="{{ route('admin.destinations.index') }}" method="GET"
                 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
                 <div class="lg:col-span-5 relative">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none"
@@ -134,7 +134,7 @@
                         Terapkan
                     </button>
                     @if (request()->hasAny(['search', 'region', 'status']))
-                        <a href="{{ route('destinations.index') }}" title="Reset Filter"
+                        <a href="{{ route('admin.destinations.index') }}" title="Reset Filter"
                             class="p-2.5 text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 rounded-xl transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -183,7 +183,7 @@
                                             @endif
                                         </div>
                                         <div>
-                                            <a href="{{ route('destinations.show', $destination) }}"
+                                            <a href="{{ route('admin.destinations.show', $destination) }}"
                                                 class="font-bold text-slate-900 hover:text-emerald-600 transition block">
                                                 {{ $destination->name }}
                                             </a>
@@ -220,7 +220,7 @@
                                 </td>
 
                                 <td class="py-4 px-6 whitespace-nowrap">
-                                    <form action="{{ route('destinations.toggle-status', $destination) }}"
+                                    <form action="{{ route('admin.destinations.toggle-status', $destination) }}"
                                         method="POST">
                                         @csrf
                                         @method('PATCH')
@@ -235,7 +235,7 @@
 
                                 <td class="py-4 px-6 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('destinations.show', $destination) }}" title="Lihat Detail"
+                                        <a href="{{ route('admin.destinations.show', $destination) }}" title="Lihat Detail"
                                             class="p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -245,7 +245,7 @@
                                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                             </svg>
                                         </a>
-                                        <a href="{{ route('destinations.edit', $destination) }}" title="Edit Destinasi"
+                                        <a href="{{ route('admin.destinations.edit', $destination) }}" title="Edit Destinasi"
                                             class="p-2 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -254,7 +254,7 @@
                                             </svg>
                                         </a>
                                         <button type="button"
-                                            onclick="openDeleteModal('{{ route('destinations.destroy', $destination) }}', '{{ addslashes($destination->name) }}')"
+                                            onclick="openDeleteModal('{{ route('admin.destinations.destroy', $destination) }}', '{{ addslashes($destination->name) }}')"
                                             title="Hapus Destinasi"
                                             class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor"

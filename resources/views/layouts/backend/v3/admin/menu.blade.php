@@ -37,8 +37,8 @@
         <span class="flex-1 {{ request()->routeIs('admin.dashboard') ? 'text-brand-500' : null }}">Dashboard</span>
     </a>
 
-    <a href="#" class="nav-item {{ request()->routeIs('b.trip') ? 'bg-brand-600' : null}}">
-        <svg class="flex-shrink-0 {{ request()->routeIs('b.trip') ? 'text-brand-500' : null }}" width="18" height="18" viewBox="0 0 24 24" fill="none"
+    <a href="{{ route('admin.bookings.index') }}" class="nav-item {{ request()->routeIs('admin.bookings.index') ? 'bg-brand-600' : null}}">
+        <svg class="flex-shrink-0 {{ request()->routeIs('admin.bookings.index') ? 'text-brand-500' : null }}" width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14 2 14 8 20 8" />
@@ -46,7 +46,7 @@
             <line x1="16" y1="17" x2="8" y2="17" />
             <polyline points="10 9 9 9 8 9" />
         </svg>
-        <span class="flex-1 {{ request()->routeIs('b.trip') ? 'text-brand-500' : null }}">Booking</span>
+        <span class="flex-1 {{ request()->routeIs('admin.bookings.index') ? 'text-brand-500' : null }}">Booking</span>
     </a>
 
     <div class="submenu-group" data-submenu="inventory">
@@ -73,8 +73,8 @@
             </span>
         </button>
         <div class="submenu" id="submenu-inventory">
-            <a href="{{ route('destinations.index') }}" class="submenu-item" data-page="products">Destination</a>
-            <a href="{{ route('tour-packages.index') }}" class="submenu-item" data-page="add-product">Tour Package</a>
+            <a href="{{ route('admin.destinations.index') }}" class="submenu-item" data-page="products">Destination</a>
+            <a href="{{ route('admin.tour-packages.index') }}" class="submenu-item" data-page="add-product">Tour Package</a>
         </div>
     </div>
 

@@ -120,7 +120,7 @@
             @endif
 
             {{-- FILTER --}}
-            <form action="{{ route('tour-packages.index') }}" method="GET"
+            <form action="{{ route('admin.tour-packages.index') }}" method="GET"
                 class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
 
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
@@ -183,7 +183,7 @@
                 </div>
 
                 <div class="flex justify-end gap-2 mt-4">
-                    <a href="{{ route('tour-packages.index') }}"
+                    <a href="{{ route('admin.tour-packages.index') }}"
                         class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-medium">
                         Reset
                     </a>
@@ -406,7 +406,7 @@
                 </div>
 
                 {{-- FORM --}}
-                <form id="package-form" action="{{ route('tour-packages.store') }}" method="POST"
+                <form id="package-form" action="{{ route('admin.tour-packages.store') }}" method="POST"
                     enctype="multipart/form-data" class="flex flex-col min-h-0 flex-1">
 
                     @csrf
@@ -913,7 +913,7 @@
                DATA DARI LARAVEL
             ========================================================= */
         const tourPackageData = @json($packages->getCollection()->values());
-        const storeUrl = @json(route('tour-packages.store'));
+        const storeUrl = @json(route('admin.tour-packages.store'));
         const updateBaseUrl = @json(url('admin/tour-packages'));
 
         let highlightIndex = 0;

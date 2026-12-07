@@ -3,776 +3,559 @@
     Dashboard
 @endsection
 @section('content')
-    <!-- Welcome Banner -->
-    <div class="bg-brand-900 welcome-banner animate-slideInUp">
-        <div class="welcome-banner-content">
-            <div class="welcome-banner-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-            </div>
+    <main class="flex-1 min-w-0 overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-8 space-y-6">
+
+        {{-- HEADER --}}
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
             <div>
-                <h1 class="welcome-title text-brand-500">Selamat Datang, {{ auth()->user()->name }}</h1>
-                <p class="welcome-subtitle text-brand-500">Here's what's happening with your inventory today. You have
-                    <strong>5 items</strong> running low on stock.
+                <h1 class="text-2xl font-bold text-slate-800">
+                    Manajemen Paket Wisata
+                </h1>
+
+                <p class="text-sm text-slate-500 mt-1">
+                    Kelola informasi, harga, destinasi dan ketersediaan paket wisata.
                 </p>
             </div>
-        </div>
-    </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        @foreach ($trips as $trip)
-            <article
-                class="bg-white animate-slideInUp rounded-3xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
-                <div>
-                    <div class="relative h-52 overflow-hidden bg-slate-200">
-                        <img src="{{ \Storage::disk('s3')->url('plesiranindonesia/trip/' . $trip->trip_code . '/' . $trip->trip_images) }}"
-                            class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute top-3 left-3 flex gap-2">
-                            <span
-                                class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900/75 backdrop-blur-md text-white">
-                                {{ $trip->trip_type }}
-                            </span>
-                        </div>
-                        <div class="absolute bottom-3 left-3">
-                            <span
-                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-800 flex items-center gap-1">
-                                <i class="fas fa-map-pin"></i> Indonesia
-                            </span>
-                        </div>
-                    </div>
-                    <div class="p-5">
-                        <div class="flex items-center gap-3 text-xs text-slate-500 mb-2.5">
-                            <span class="flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
-                                <i class="fas fa-user"></i>
-                                {{ $trip->trip_maxGuest . ' Orang' }}
-                            </span>
-                            <span class="flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
-                                <i class="far fa-clock"></i> {{ $trip->trip_duration }}
-                            </span>
-                        </div>
+        </header>
 
-                        <!-- Bungkus judul dengan tag a agar card bisa diklik -->
-                        <a href="/trip/${pkg.id}" class="block group">
-                            <h3
-                                class="font-heading font-bold text-slate-900 text-base leading-snug group-hover:text-brand-600 transition line-clamp-2">
-                                {{ $trip->trip_name }}
-                            </h3>
-                        </a>
-                    </div>
-                </div>
-                <div class="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+
+        {{-- STATISTIK --}}
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+            {{-- TOTAL PAKET --}}
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center">
+
                     <div>
-                        <span class="text-[11px] text-slate-400 block">Mulai dari</span>
-                        <span
-                            class="font-heading font-extrabold text-brand-600 text-base">{{ 'IDR ' . number_format($trip->trip_price, 2, ',', '.') }}</span>
+                        <p class="text-sm text-slate-500 font-medium">
+                            Total Paket Wisata
+                        </p>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-2">
+                            {{ number_format($stats['total_packages']) }}
+                        </h3>
                     </div>
-                    <button onclick="openBookingModal(${pkg.id})"
-                        class="px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white font-bold text-xs transition flex items-center gap-1.5">
-                        <span>Booking</span>
-                        <i class="fas fa-angle-right"></i>
+
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="map" class="w-6 h-6"></i>
+                    </div>
+
+                </div>
+                <p class="text-xs text-slate-400 mt-4">
+                    Seluruh paket terdaftar
+                </p>
+            </div>
+
+
+            {{-- PAKET AKTIF --}}
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center">
+
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">
+                            Paket Aktif
+                        </p>
+
+                        <h3 class="text-2xl font-bold text-emerald-600 mt-2">
+                            {{ number_format($stats['active_packages']) }}
+                        </h3>
+                    </div>
+
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="check-circle" class="w-6 h-6"></i>
+                    </div>
+
+                </div>
+
+                <p class="text-xs text-slate-400 mt-4">
+                    Paket tersedia untuk ditawarkan
+                </p>
+            </div>
+
+
+            {{-- PAKET POPULER --}}
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center">
+
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">
+                            Paket Populer
+                        </p>
+
+                        <h3 class="text-2xl font-bold text-amber-600 mt-2">
+                            {{ number_format($stats['popular_packages']) }}
+                        </h3>
+                    </div>
+
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="trending-up" class="w-6 h-6"></i>
+                    </div>
+
+                </div>
+
+                <p class="text-xs text-slate-400 mt-4">
+                    Paket dengan penanda populer
+                </p>
+            </div>
+
+
+            {{-- RATING --}}
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center">
+
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">
+                            Rating Rata-rata
+                        </p>
+
+                        <h3 class="text-2xl font-bold text-purple-600 mt-2">
+                            {{ number_format($stats['avg_rating'], 1) }}
+                            <span class="text-sm text-slate-400">/ 5</span>
+                        </h3>
+                    </div>
+
+                    <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                        <i data-lucide="star" class="w-6 h-6"></i>
+                    </div>
+
+                </div>
+
+                <p class="text-xs text-slate-400 mt-4">
+                    {{ number_format($stats['total_reviews']) }} total ulasan
+                </p>
+            </div>
+
+        </section>
+
+
+        {{-- FILTER PAKET --}}
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+
+            <form action="{{ route('admin.tour-packages.index') }}" method="GET"
+                class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+
+                {{-- PENCARIAN --}}
+                <div class="xl:col-span-2 relative">
+
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400">
+                    </i>
+
+                    <input type="text" name="search" value="{{ request('search') }}"
+                        placeholder="Cari nama atau kode paket..."
+                        class="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none">
+
+                </div>
+
+
+                {{-- DESTINASI --}}
+                <select name="destination_id"
+                    class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-teal-500">
+
+                    <option value="">Semua Destinasi</option>
+
+                    @foreach ($destinations as $destination)
+                        <option value="{{ $destination->id }}" @selected(request('destination_id') == $destination->id)>
+
+                            {{ $destination->name }}
+
+                        </option>
+                    @endforeach
+
+                </select>
+
+
+                {{-- TIPE TRIP --}}
+                <select name="trip_type"
+                    class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-teal-500">
+
+                    <option value="">Semua Tipe Trip</option>
+
+                    <option value="open" @selected(request('trip_type') == 'open')>
+                        Open Trip
+                    </option>
+
+                    <option value="private" @selected(request('trip_type') == 'private')>
+                        Private Trip
+                    </option>
+
+                    <option value="honeymoon" @selected(request('trip_type') == 'honeymoon')>
+                        Honeymoon
+                    </option>
+
+                    <option value="corporate" @selected(request('trip_type') == 'corporate')>
+                        Corporate
+                    </option>
+
+                </select>
+
+
+                {{-- STATUS --}}
+                <div class="flex gap-2">
+
+                    <select name="status"
+                        class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-teal-500">
+
+                        <option value="">Semua Status</option>
+
+                        <option value="active" @selected(request('status') == 'active')>
+                            Active
+                        </option>
+
+                        <option value="draft" @selected(request('status') == 'draft')>
+                            Draft
+                        </option>
+
+                        <option value="inactive" @selected(request('status') == 'inactive')>
+                            Inactive
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-4 rounded-xl transition">
+                        <i data-lucide="filter" class="w-4 h-4"></i>
                     </button>
-                </div>
-            </article>
-        @endforeach
-    </div>
 
-    <!-- Row 1: Stats Cards -->
-    <div class="page-section grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-        <!-- Total Sales Card -->
-        <div class="dash-stat-card animate-slideInUp stagger-1">
-            <div class="dash-stat-top">
-                <div class="dash-stat-icon icon-bg-success">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="12" y1="1" x2="12" y2="23" />
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                    </svg>
                 </div>
-                <div class="trend-up">↑ 8.2%</div>
-            </div>
-            <div class="dash-stat-value" data-count="786">786</div>
-            <div class="dash-stat-label">Total Sales</div>
-            <div class="dash-stat-bar">
-                <div class="dash-stat-bar-fill" style="width:78%;background:var(--primary)"></div>
-            </div>
-        </div>
 
-        <!-- Revenue Card -->
-        <div class="dash-stat-card animate-slideInUp stagger-2">
-            <div class="dash-stat-top">
-                <div class="dash-stat-icon icon-bg-info">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-                        <polyline points="17 6 23 6 23 12" />
-                    </svg>
-                </div>
-                <div class="trend-up">↑ 12.5%</div>
-            </div>
-            <div class="dash-stat-value">$<span data-count="17584">17,584</span></div>
-            <div class="dash-stat-label">Revenue</div>
-            <div class="dash-stat-bar">
-                <div class="dash-stat-bar-fill" style="width:85%;background:var(--info)"></div>
-            </div>
-        </div>
+            </form>
 
-        <!-- Cost Card -->
-        <div class="dash-stat-card animate-slideInUp stagger-3">
-            <div class="dash-stat-top">
-                <div class="dash-stat-icon icon-bg-danger">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" />
-                        <polyline points="17 18 23 18 23 12" />
-                    </svg>
-                </div>
-                <div class="trend-down">↓ 3.1%</div>
-            </div>
-            <div class="dash-stat-value">$<span data-count="12487">12,487</span></div>
-            <div class="dash-stat-label">Cost</div>
-            <div class="dash-stat-bar">
-                <div class="dash-stat-bar-fill" style="width:62%;background:var(--danger)"></div>
-            </div>
-        </div>
+        </section>
 
 
-        <!-- Profit Card -->
-        <div class="dash-stat-card animate-slideInUp stagger-4">
-            <div class="dash-stat-top">
-                <div class="dash-stat-icon icon-bg-warning">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="20" x2="18" y2="10" />
-                        <line x1="12" y1="20" x2="12" y2="4" />
-                        <line x1="6" y1="20" x2="6" y2="14" />
-                    </svg>
-                </div>
-                <div class="trend-up">↑ 18.4%</div>
-            </div>
-            <div class="dash-stat-value dash-stat-profit">$<span data-count="5097">5,097</span></div>
-            <div class="dash-stat-label">Profit</div>
-            <div class="dash-stat-bar">
-                <div class="dash-stat-bar-fill" style="width:45%;background:var(--warning)"></div>
-            </div>
-        </div>
-    </div>
+        {{-- DAFTAR PAKET --}}
+        <section id="packagesSection" class="space-y-5">
 
-    <!-- Row 2: Charts -->
-    <div class="page-section grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
 
-        <!-- Sales Chart — takes 2 cols -->
-        <div class="card lg:col-span-2 animate-slideInUp stagger-3">
-            <div class="card-header">
-                <div class="flex items-center gap-2">
-                    <div class="stat-card-icon icon-bg-primary w-8 h-8 rounded-lg">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
-                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 class="card-title">Sales Statistics</h2>
-                        <p class="card-subtitle">Monthly revenue overview</p>
-                    </div>
-                </div>
-                <div class="flex gap-1.5">
-                    <button data-sales-period="daily" class="btn btn-secondary btn-sm"
-                        aria-label="View daily sales">Daily</button>
-                    <button data-sales-period="weekly" class="btn btn-secondary btn-sm"
-                        aria-label="View weekly sales">Weekly</button>
-                    <button data-sales-period="monthly" class="btn btn-primary btn-sm"
-                        aria-label="View monthly sales">Monthly</button>
-                </div>
-            </div>
-            <div class="flex items-baseline gap-3 mb-5">
-                <div class="dash-chart-total">$ 67,347</div>
-                <span class="trend-up" style="font-size:12px">↑ 8.2% vs last period</span>
-            </div>
-            <div class="chart-container h-[240px]">
-                <canvas id="salesChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Sales Summary Card -->
-        <div class="card animate-slideInUp stagger-4">
-            <div class="card-header">
-                <div class="flex items-center gap-2">
-                    <div class="stat-card-icon icon-bg-success w-8 h-8 rounded-lg">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
-                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="12" y1="1" x2="12" y2="23" />
-                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                        </svg>
-                    </div>
-                    <h2 class="card-title">Revenue Breakdown</h2>
-                </div>
-            </div>
-            <div class="flex flex-col gap-3">
-                <div class="dash-revenue-item">
-                    <div class="flex items-center gap-3">
-                        <div class="dash-revenue-dot" style="background:var(--primary)"></div>
-                        <div>
-                            <div class="dash-revenue-label">Total Sales</div>
-                            <div class="dash-revenue-desc">786 transactions</div>
-                        </div>
-                    </div>
-                    <div class="dash-revenue-amount">$17,584</div>
-                </div>
-                <div class="dash-revenue-item">
-                    <div class="flex items-center gap-3">
-                        <div class="dash-revenue-dot" style="background:var(--info)"></div>
-                        <div>
-                            <div class="dash-revenue-label">Revenue</div>
-                            <div class="dash-revenue-desc">Net income</div>
-                        </div>
-                    </div>
-                    <div class="dash-revenue-amount">$17,584</div>
-                </div>
-                <div class="dash-revenue-item">
-                    <div class="flex items-center gap-3">
-                        <div class="dash-revenue-dot" style="background:var(--danger)"></div>
-                        <div>
-                            <div class="dash-revenue-label">Cost</div>
-                            <div class="dash-revenue-desc">Operating expenses</div>
-                        </div>
-                    </div>
-                    <div class="dash-revenue-amount">$12,487</div>
-                </div>
-                <div class="dash-revenue-item">
-                    <div class="flex items-center gap-3">
-                        <div class="dash-revenue-dot" style="background:var(--warning)"></div>
-                        <div>
-                            <div class="dash-revenue-label">Profit</div>
-                            <div class="dash-revenue-desc">Net profit margin</div>
-                        </div>
-                    </div>
-                    <div class="dash-revenue-amount dash-stat-profit">$5,097</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Row 3: Inventory + Users + Stock -->
-    <div class="page-section grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-
-        <!-- Inventory Overview -->
-        <div class="card animate-slideInUp stagger-2">
-            <div class="card-header">
-                <div class="flex items-center gap-2">
-                    <div class="stat-card-icon icon-bg-primary w-8 h-8 rounded-lg">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
-                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                            <line x1="12" y1="22.08" x2="12" y2="12" />
-                        </svg>
-                    </div>
-                    <h2 class="card-title">Inventory Overview</h2>
-                </div>
-            </div>
-            <div class="flex gap-4">
-                <div class="dash-metric-card flex-1">
-                    <div class="dash-metric-icon icon-bg-primary">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                        </svg>
-                    </div>
-                    <div class="dash-metric-value">214</div>
-                    <div class="dash-metric-label">Qty in Hand</div>
-                </div>
-                <div class="dash-metric-card flex-1">
-                    <div class="dash-metric-icon icon-bg-warning">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10" />
-                            <polyline points="12 6 12 12 16 14" />
-                        </svg>
-                    </div>
-                    <div class="dash-metric-value">64</div>
-                    <div class="dash-metric-label">Will Be Received</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Users Overview -->
-        <div class="card animate-slideInUp stagger-3">
-            <div class="card-header">
-                <div class="flex items-center gap-2">
-                    <div class="stat-icon icon-bg-info w-8 h-8 rounded-lg">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                            <circle cx="9" cy="7" r="4" />
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                        </svg>
-                    </div>
-                    <h2 class="card-title">No. of Users</h2>
-                </div>
-            </div>
-            <div class="flex gap-4">
-                <div class="dash-metric-card flex-1">
-                    <div class="dash-metric-icon icon-bg-info">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                            <circle cx="9" cy="7" r="4" />
-                        </svg>
-                    </div>
-                    <div class="dash-metric-value">1.8K</div>
-                    <div class="dash-metric-label">Total Customers</div>
-                </div>
-                <div class="dash-metric-card flex-1">
-                    <div class="dash-metric-icon icon-bg-purple">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="1" y="3" width="15" height="13" />
-                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                            <circle cx="5.5" cy="18.5" r="2.5" />
-                            <circle cx="18.5" cy="18.5" r="2.5" />
-                        </svg>
-                    </div>
-                    <div class="dash-metric-value">27</div>
-                    <div class="dash-metric-label">Total Suppliers</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Stock Overview -->
-        <div class="card animate-slideInUp stagger-4">
-            <div class="card-header">
-                <div class="flex items-center gap-2">
-                    <div class="stat-icon icon-bg-danger w-8 h-8 rounded-lg">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                            <line x1="12" y1="9" x2="12" y2="13" />
-                            <line x1="12" y1="17" x2="12.01" y2="17" />
-                        </svg>
-                    </div>
-                    <h2 class="card-title">Stock Overview</h2>
-                </div>
-            </div>
-            <div class="flex flex-col gap-3">
-                <div class="dash-stock-item">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="dash-stock-info">
-                            <div class="dash-stock-dot" style="background:var(--danger)"></div>
-                            <span class="text-[13px] font-medium">Low Stock Items</span>
-                        </div>
-                        <span class="text-[18px] font-bold text-[var(--danger)]">02</span>
-                    </div>
-                    <div class="dash-progress-track">
-                        <div class="dash-progress-fill" style="width:20%;background:var(--danger)"></div>
-                    </div>
-                </div>
-                <div class="dash-stock-item">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="dash-stock-info">
-                            <div class="dash-stock-dot" style="background:var(--info)"></div>
-                            <span class="text-[13px] font-medium">Item Groups</span>
-                        </div>
-                        <span class="text-[18px] font-bold">14</span>
-                    </div>
-                    <div class="dash-progress-track">
-                        <div class="dash-progress-fill" style="width:55%;background:var(--info)"></div>
-                    </div>
-                </div>
-                <div class="dash-stock-item">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="dash-stock-info">
-                            <div class="dash-stock-dot" style="background:var(--primary)"></div>
-                            <span class="text-[13px] font-medium">No. of Items</span>
-                        </div>
-                        <span class="text-[18px] font-bold">104</span>
-                    </div>
-                    <div class="dash-progress-track">
-                        <div class="dash-progress-fill" style="width:85%;background:var(--primary)"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Row 4: Customer Chart + Purchase Overview -->
-    <div class="page-section grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
-
-        <!-- Customer Chart -->
-        <div class="card lg:col-span-2 animate-slideInUp stagger-3">
-            <div class="card-header">
-                <div class="flex items-center gap-2">
-                    <div class="stat-icon icon-bg-info w-8 h-8 rounded-lg">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                            <circle cx="9" cy="7" r="4" />
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 class="card-title">Customer Statistics</h2>
-                        <p class="card-subtitle">New vs returning customers</p>
-                    </div>
-                </div>
-                <div class="flex gap-1.5">
-                    <button data-customer-period="weekly" class="btn btn-secondary btn-sm"
-                        aria-label="View weekly customers">Weekly</button>
-                    <button data-customer-period="monthly" class="btn btn-primary btn-sm"
-                        aria-label="View monthly customers">Monthly</button>
-                </div>
-            </div>
-            <div class="flex items-baseline gap-3 mb-5">
-                <div class="dash-chart-total">1,377</div>
-                <span class="dash-chart-subtitle">peak month customers</span>
-            </div>
-            <div class="chart-container h-[240px]">
-                <canvas id="customerChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Purchase Overview -->
-        <div class="card animate-slideInUp stagger-4">
-            <div class="card-header">
-                <div class="flex items-center gap-2">
-                    <div class="stat-icon icon-bg-warning w-8 h-8 rounded-lg">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="9" cy="21" r="1" />
-                            <circle cx="20" cy="21" r="1" />
-                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                        </svg>
-                    </div>
-                    <h2 class="card-title">Purchase Overview</h2>
-                </div>
-            </div>
-            <div class="flex flex-col gap-3">
-                <div class="dash-purchase-item">
-                    <div class="flex items-center gap-3">
-                        <div class="dash-purchase-icon icon-bg-purple">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                                <line x1="3" y1="6" x2="21" y2="6" />
-                                <path d="M16 10a4 4 0 0 1-8 0" />
-                            </svg>
-                        </div>
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[13px] font-medium">No. of Purchases</span>
-                                <span class="text-[15px] font-bold">45</span>
-                            </div>
-                            <div class="dash-progress-track">
-                                <div class="dash-progress-fill" style="width:65%;background:#8B5CF6"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="dash-purchase-item">
-                    <div class="flex items-center gap-3">
-                        <div class="dash-purchase-icon icon-bg-warning">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="12" y1="1" x2="12" y2="23" />
-                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                            </svg>
-                        </div>
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[13px] font-medium">Purchase Cost</span>
-                                <span class="text-[15px] font-bold">$786</span>
-                            </div>
-                            <div class="dash-progress-track">
-                                <div class="dash-progress-fill" style="width:40%;background:var(--warning)">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="dash-purchase-item">
-                    <div class="flex items-center gap-3">
-                        <div class="dash-purchase-icon icon-bg-danger">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                            </svg>
-                        </div>
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[13px] font-medium">Cancelled Orders</span>
-                                <span class="text-[15px] font-bold text-[var(--danger)]">04</span>
-                            </div>
-                            <div class="dash-progress-track">
-                                <div class="dash-progress-fill" style="width:12%;background:var(--danger)">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="dash-purchase-item">
-                    <div class="flex items-center gap-3">
-                        <div class="dash-purchase-icon icon-bg-success">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="1 4 1 10 7 10" />
-                                <path d="M3.51 15a9 9 0 1 0 .49-3.51" />
-                            </svg>
-                        </div>
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[13px] font-medium">Returns</span>
-                                <span class="text-[15px] font-bold">07</span>
-                            </div>
-                            <div class="dash-progress-track">
-                                <div class="dash-progress-fill" style="width:18%;background:var(--primary)">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Row 5: Recent Sales -->
-    <section class="page-section card animate-slideInUp stagger-4" aria-label="Recent sales">
-        <div class="card-header">
-            <div class="flex items-center gap-2">
-                <div class="stat-card-icon icon-bg-primary w-8 h-8 rounded-lg">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
-                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                    </svg>
-                </div>
                 <div>
-                    <h2 class="card-title">Recent Sales</h2>
-                    <p class="card-subtitle">Latest transactions</p>
-                </div>
-            </div>
-            <a href="sales/sales.html" class="btn btn-secondary btn-sm" aria-label="View all sales">View All
-                Sales</a>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="data-table">
-                <caption class="sr-only">Recent sales transactions</caption>
-                <thead>
-                    <tr>
-                        <th>Invoice</th>
-                        <th>Customer</th>
-                        <th>Date</th>
-                        <th>Amount</th>
-                        <th>Payment</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><a href="invoices/invoice-details.html"
-                                class="text-[13px] font-semibold text-[var(--primary)] no-underline">INV-000125</a>
-                        </td>
-                        <td>
-                            <div class="flex items-center gap-2">
-                                <img src="assets/img/avator/1.jpg" alt="John Smith"
-                                    class="w-8 h-8 rounded-full object-cover">
-                                <span class="text-[13px] font-medium text-[var(--text)]">John Smith</span>
-                            </div>
-                        </td>
-                        <td class="text-[13px] text-[var(--muted)]">Aug 24, 2026</td>
-                        <td class="text-[13px] font-semibold text-[var(--text)]">$845.00</td>
-                        <td class="text-[13px] text-[var(--muted)]">Cash</td>
-                        <td><span class="badge badge-success">Paid</span></td>
-                        <td><a href="invoices/invoice-details.html" class="btn btn-secondary btn-sm"
-                                aria-label="View invoice INV-000125">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><a href="invoices/invoice-details.html"
-                                class="text-[13px] font-semibold text-[var(--primary)] no-underline">INV-000124</a>
-                        </td>
-                        <td>
-                            <div class="flex items-center gap-2">
-                                <img src="assets/img/avator/2.jpg" alt="Michael Brown"
-                                    class="w-8 h-8 rounded-full object-cover">
-                                <span class="text-[13px] font-medium text-[var(--text)]">Michael Brown</span>
-                            </div>
-                        </td>
-                        <td class="text-[13px] text-[var(--muted)]">Aug 23, 2026</td>
-                        <td class="text-[13px] font-semibold text-[var(--text)]">$1,240.00</td>
-                        <td class="text-[13px] text-[var(--muted)]">Credit Card</td>
-                        <td><span class="badge badge-warning">Pending</span></td>
-                        <td><a href="invoices/invoice-details.html" class="btn btn-secondary btn-sm"
-                                aria-label="View invoice INV-000124">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><a href="invoices/invoice-details.html"
-                                class="text-[13px] font-semibold text-[var(--primary)] no-underline">INV-000123</a>
-                        </td>
-                        <td>
-                            <div class="flex items-center gap-2">
-                                <img src="assets/img/avator/3.jpg" alt="Sarah Wilson"
-                                    class="w-8 h-8 rounded-full object-cover">
-                                <span class="text-[13px] font-medium text-[var(--text)]">Sarah Wilson</span>
-                            </div>
-                        </td>
-                        <td class="text-[13px] text-[var(--muted)]">Aug 22, 2026</td>
-                        <td class="text-[13px] font-semibold text-[var(--text)]">$620.00</td>
-                        <td class="text-[13px] text-[var(--muted)]">Bank Transfer</td>
-                        <td><span class="badge badge-info">Partial</span></td>
-                        <td><a href="invoices/invoice-details.html" class="btn btn-secondary btn-sm"
-                                aria-label="View invoice INV-000123">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><a href="invoices/invoice-details.html"
-                                class="text-[13px] font-semibold text-[var(--primary)] no-underline">INV-000122</a>
-                        </td>
-                        <td>
-                            <div class="flex items-center gap-2">
-                                <img src="assets/img/avator/1.jpg" alt="David Miller"
-                                    class="w-8 h-8 rounded-full object-cover">
-                                <span class="text-[13px] font-medium text-[var(--text)]">David Miller</span>
-                            </div>
-                        </td>
-                        <td class="text-[13px] text-[var(--muted)]">Aug 21, 2026</td>
-                        <td class="text-[13px] font-semibold text-[var(--text)]">$380.00</td>
-                        <td class="text-[13px] text-[var(--muted)]">Cash</td>
-                        <td><span class="badge badge-danger">Cancelled</span></td>
-                        <td><a href="invoices/invoice-details.html" class="btn btn-secondary btn-sm"
-                                aria-label="View invoice INV-000122">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><a href="invoices/invoice-details.html"
-                                class="text-[13px] font-semibold text-[var(--primary)] no-underline">INV-000121</a>
-                        </td>
-                        <td>
-                            <div class="flex items-center gap-2">
-                                <img src="assets/img/avator/2.jpg" alt="Emma Johnson"
-                                    class="w-8 h-8 rounded-full object-cover">
-                                <span class="text-[13px] font-medium text-[var(--text)]">Emma Johnson</span>
-                            </div>
-                        </td>
-                        <td class="text-[13px] text-[var(--muted)]">Aug 20, 2026</td>
-                        <td class="text-[13px] font-semibold text-[var(--text)]">$1,895.00</td>
-                        <td class="text-[13px] text-[var(--muted)]">Credit Card</td>
-                        <td><span class="badge badge-success">Paid</span></td>
-                        <td><a href="invoices/invoice-details.html" class="btn btn-secondary btn-sm"
-                                aria-label="View invoice INV-000121">View</a></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+                    <h2 class="text-lg font-bold text-slate-800">
+                        Daftar Paket Wisata
+                    </h2>
 
-    <!-- Row 6: Low Stock -->
-    <section class="page-section card animate-slideInUp stagger-5" aria-label="Low stock products">
-        <div class="card-header">
-            <div class="flex items-center gap-2">
-                <div class="stat-icon icon-bg-danger w-8 h-8 rounded-lg">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                    </svg>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Informasi harga, durasi, kuota dan ketersediaan paket.
+                    </p>
                 </div>
-                <div>
-                    <h2 class="card-title">Low Stock Products</h2>
-                    <p class="card-subtitle">Items requiring restocking</p>
-                </div>
-                <span class="badge badge-danger">5 items</span>
+
+                <span class="text-xs text-slate-500">
+                    Menampilkan {{ $packages->firstItem() ?? 0 }}
+                    - {{ $packages->lastItem() ?? 0 }}
+                    dari {{ $packages->total() }} paket
+                </span>
+
             </div>
-            <a href="inventory/products.html" class="btn btn-secondary btn-sm" aria-label="View all products">View
-                All</a>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="data-table">
-                <caption class="sr-only">Products with low stock levels</caption>
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>SKU</th>
-                        <th>Current Stock</th>
-                        <th>Min Stock</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>
-                            <div class="flex items-center gap-2.5">
-                                <img src="assets/img/products/mouse.jpg" alt="Wireless Mouse"
-                                    class="w-9 h-9 rounded-[10px] object-cover bg-slate-100">
-                                <span class="text-[13px] font-semibold text-[var(--text)]">Wireless
-                                    Mouse</span>
+
+
+            {{-- GRID CARD --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                @forelse($packages as $package)
+                    <article
+                        class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-lg transition">
+
+                        {{-- COVER IMAGE --}}
+                        <div class="relative h-52 bg-slate-100 overflow-hidden">
+
+                            @if ($package->cover_image_url)
+                                <img src="{{ $package->cover_image_url }}" alt="{{ $package->title }}"
+                                    class="w-full h-full object-cover">
+                            @else
+                                <div
+                                    class="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-100 to-slate-200">
+                                    <i data-lucide="image" class="w-12 h-12 text-slate-400"></i>
+                                </div>
+                            @endif
+
+
+                            {{-- BADGE --}}
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-2">
+
+                                @if ($package->badge_label)
+                                    <span
+                                        class="px-3 py-1 rounded-full bg-amber-400 text-amber-950 text-xs font-bold shadow-sm">
+                                        {{ $package->badge_label }}
+                                    </span>
+                                @endif
+
+                                @if ($package->is_popular)
+                                    <span class="px-3 py-1 rounded-full bg-slate-900/90 text-white text-xs font-semibold">
+                                        <i data-lucide="flame" class="w-3 h-3 inline"></i>
+                                        Populer
+                                    </span>
+                                @endif
+
                             </div>
-                        </td>
-                        <td class="text-xs text-[var(--muted)] font-mono">WM-001</td>
-                        <td class="text-sm font-bold text-[var(--danger)]">3</td>
-                        <td class="text-[13px] text-[var(--muted)]">10</td>
-                        <td><span class="badge badge-danger">Critical</span></td>
-                        <td><a href="purchases/add-purchase.html" class="btn btn-outline btn-sm"
-                                aria-label="Reorder Wireless Mouse">Reorder</a></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div class="flex items-center gap-2.5">
-                                <img src="assets/img/products/speeker.jpg" alt="Bluetooth Speaker"
-                                    class="w-9 h-9 rounded-[10px] object-cover bg-slate-100">
-                                <span class="text-[13px] font-semibold text-[var(--text)]">Bluetooth
-                                    Speaker</span>
+
+
+                            {{-- STATUS --}}
+                            <div class="absolute top-3 right-3">
+
+                                @php
+                                    $statusClasses = [
+                                        'active' => 'bg-emerald-100 text-emerald-700',
+                                        'draft' => 'bg-amber-100 text-amber-700',
+                                        'inactive' => 'bg-rose-100 text-rose-700',
+                                    ];
+
+                                    $statusLabels = [
+                                        'active' => 'Aktif',
+                                        'draft' => 'Draft',
+                                        'inactive' => 'Nonaktif',
+                                    ];
+                                @endphp
+
+                                <span
+                                    class="px-3 py-1 rounded-full text-xs font-bold shadow-sm {{ $statusClasses[$package->status] ?? 'bg-slate-100 text-slate-600' }}">
+
+                                    {{ $statusLabels[$package->status] ?? ucfirst($package->status) }}
+
+                                </span>
+
                             </div>
-                        </td>
-                        <td class="text-xs text-[var(--muted)] font-mono">BS-005</td>
-                        <td class="text-sm font-bold text-[var(--danger)]">0</td>
-                        <td class="text-[13px] text-[var(--muted)]">5</td>
-                        <td><span class="badge badge-danger">Out of Stock</span></td>
-                        <td><a href="purchases/add-purchase.html" class="btn btn-outline btn-sm"
-                                aria-label="Reorder Bluetooth Speaker">Reorder</a></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div class="flex items-center gap-2.5">
-                                <img src="assets/img/products/headphone.jpg" alt="Wireless Headphones"
-                                    class="w-9 h-9 rounded-[10px] object-cover bg-slate-100">
-                                <span class="text-[13px] font-semibold text-[var(--text)]">Wireless
-                                    Headphones</span>
+
+                        </div>
+
+
+                        {{-- CARD BODY --}}
+                        <div class="p-5 space-y-4">
+
+                            {{-- NAMA DAN DESTINASI --}}
+                            <div>
+
+                                <div class="flex items-center justify-between gap-2 mb-2">
+
+                                    <span class="text-xs font-semibold text-teal-600">
+                                        {{ $package->code }}
+                                    </span>
+
+                                    <span class="text-xs text-slate-400">
+                                        {{ optional($package->destination)->name ?? 'Destinasi belum ditentukan' }}
+                                    </span>
+
+                                </div>
+
+                                <h3 class="text-lg font-bold text-slate-800 leading-snug">
+                                    {{ $package->title }}
+                                </h3>
+
+                                @if ($package->subtitle)
+                                    <p class="text-sm text-slate-500 mt-1">
+                                        {{ $package->subtitle }}
+                                    </p>
+                                @endif
+
                             </div>
-                        </td>
-                        <td class="text-xs text-[var(--muted)] font-mono">WH-009</td>
-                        <td class="text-sm font-bold text-[var(--warning)]">5</td>
-                        <td class="text-[13px] text-[var(--muted)]">8</td>
-                        <td><span class="badge badge-warning">Low Stock</span></td>
-                        <td><a href="purchases/add-purchase.html" class="btn btn-outline btn-sm"
-                                aria-label="Reorder Wireless Headphones">Reorder</a></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div class="flex items-center gap-2.5">
-                                <img src="assets/img/products/powerbank.jpg" alt="Wireless Charger"
-                                    class="w-9 h-9 rounded-[10px] object-cover bg-slate-100">
-                                <span class="text-[13px] font-semibold text-[var(--text)]">Wireless
-                                    Charger</span>
+
+
+                            {{-- TIPE DAN DURASI --}}
+                            <div class="flex items-center gap-2 flex-wrap">
+
+                                @php
+                                    $tripLabels = [
+                                        'open' => 'Open Trip',
+                                        'private' => 'Private Trip',
+                                        'honeymoon' => 'Honeymoon',
+                                        'corporate' => 'Corporate',
+                                    ];
+                                @endphp
+
+                                <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700">
+                                    {{ $tripLabels[$package->trip_type] ?? ucfirst($package->trip_type) }}
+                                </span>
+
+                                <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">
+                                    <i data-lucide="clock" class="w-3 h-3 inline mr-1"></i>
+                                    {{ $package->duration_text }}
+                                </span>
+
                             </div>
-                        </td>
-                        <td class="text-xs text-[var(--muted)] font-mono">WCH-015</td>
-                        <td class="text-sm font-bold text-[var(--warning)]">2</td>
-                        <td class="text-[13px] text-[var(--muted)]">8</td>
-                        <td><span class="badge badge-warning">Low Stock</span></td>
-                        <td><a href="purchases/add-purchase.html" class="btn btn-outline btn-sm"
-                                aria-label="Reorder Wireless Charger">Reorder</a></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+
+
+                            {{-- INFORMASI PERJALANAN --}}
+                            <div class="space-y-2 border-t border-slate-100 pt-3">
+
+                                <div class="flex items-start gap-2 text-sm text-slate-600">
+
+                                    <i data-lucide="calendar-days" class="w-4 h-4 text-teal-600 mt-0.5 shrink-0">
+                                    </i>
+
+                                    <span>
+                                        {{ $package->duration_days }} hari perjalanan
+                                    </span>
+
+                                </div>
+
+
+                                <div class="flex items-start gap-2 text-sm text-slate-600">
+
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-teal-600 mt-0.5 shrink-0">
+                                    </i>
+
+                                    <span>
+                                        {{ $package->meeting_point }}
+                                    </span>
+
+                                </div>
+
+
+                                @if ($package->transport_info)
+                                    <div class="flex items-start gap-2 text-sm text-slate-600">
+
+                                        <i data-lucide="bus" class="w-4 h-4 text-teal-600 mt-0.5 shrink-0">
+                                        </i>
+
+                                        <span>
+                                            {{ $package->transport_info }}
+                                        </span>
+
+                                    </div>
+                                @endif
+
+
+                                @if ($package->schedule_note)
+                                    <div class="flex items-start gap-2 text-sm text-slate-600">
+
+                                        <i data-lucide="calendar-check" class="w-4 h-4 text-teal-600 mt-0.5 shrink-0">
+                                        </i>
+
+                                        <span>
+                                            {{ $package->schedule_note }}
+                                        </span>
+
+                                    </div>
+                                @endif
+
+                            </div>
+
+
+                            {{-- KUOTA --}}
+                            <div class="flex items-center justify-between bg-slate-50 rounded-xl p-3">
+
+                                <div>
+                                    <p class="text-xs text-slate-400">
+                                        Minimal Peserta
+                                    </p>
+
+                                    <p class="text-sm font-bold text-slate-700 mt-1">
+                                        {{ $package->min_pax }} Pax
+                                    </p>
+                                </div>
+
+                                <div class="h-8 border-l border-slate-200"></div>
+
+                                <div class="text-right">
+                                    <p class="text-xs text-slate-400">
+                                        Kuota Maksimal
+                                    </p>
+
+                                    <p class="text-sm font-bold text-slate-700 mt-1">
+                                        {{ $package->max_quota }} Pax
+                                    </p>
+                                </div>
+
+                            </div>
+
+
+                            {{-- RATING --}}
+                            <div class="flex items-center gap-2">
+
+                                <div class="flex items-center gap-1 text-amber-500">
+
+                                    <i data-lucide="star" class="w-4 h-4 fill-current">
+                                    </i>
+
+                                    <span class="text-sm font-bold text-slate-800">
+                                        {{ number_format($package->rating_avg, 1) }}
+                                    </span>
+
+                                </div>
+
+                                <span class="text-xs text-slate-400">
+                                    ({{ number_format($package->review_count) }} ulasan)
+                                </span>
+
+                                <span class="ml-auto text-xs text-slate-400">
+                                    {{ $package->duration_days }} hari
+                                </span>
+
+                            </div>
+
+
+                            {{-- HARGA --}}
+                            <div class="border-t border-slate-100 pt-4">
+
+                                @if ($package->original_price > $package->price)
+                                    <p class="text-xs text-slate-400 line-through">
+                                        Rp {{ number_format($package->original_price, 0, ',', '.') }}
+                                    </p>
+                                @endif
+
+                                <div class="flex items-end justify-between gap-2">
+
+                                    <div>
+
+                                        <h4 class="text-xl font-extrabold text-teal-600">
+
+                                            Rp {{ number_format($package->price, 0, ',', '.') }}
+
+                                        </h4>
+
+                                        <p class="text-xs text-slate-400 mt-1">
+                                            {{ $package->price_unit }}
+                                        </p>
+
+                                    </div>
+
+                                    <span class="text-xs text-slate-400">
+                                        Kode: {{ $package->code }}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                @empty
+
+                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+
+                        <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+
+                            <i data-lucide="package-search" class="w-8 h-8 text-slate-400">
+                            </i>
+
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-700">
+                            Paket Wisata Belum Tersedia
+                        </h3>
+
+                        <p class="text-sm text-slate-400 mt-2">
+                            Belum ada paket yang sesuai dengan pencarian Anda.
+                        </p>
+
+                    </div>
+                @endforelse
+
+            </div>
+
+
+            {{-- PAGINATION --}}
+            <div class="pt-4">
+                {{ $packages->links() }}
+            </div>
+
+        </section>
+
+    </main>
 @endsection
 @section('js')
+<script>
+    lucide.createIcons();
+  </script>
 @endsection

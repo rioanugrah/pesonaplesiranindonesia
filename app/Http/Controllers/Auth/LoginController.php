@@ -52,7 +52,7 @@ class LoginController extends Controller
             return redirect(route('member.dashboard'));
         }
         else{
-            return redirect(route('b.home'));
+            return redirect(route('users.bookings.index'));
         }
     }
 

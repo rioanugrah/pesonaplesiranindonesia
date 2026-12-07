@@ -20,10 +20,15 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
         });
     });
     
-    Route::group(['prefix' => 'admin', 'middleware' => 'auth'], function () {
+    // Route::group(['prefix' => 'admin', 'name' => 'admin.', 'middleware' => 'auth'], function () {
+    Route::prefix('admin')
+        ->name('admin.')
+        ->middleware(['auth'])
+        ->group(function () {
+            
         Route::controller(App\Http\Controllers\V3\Admin\DashboardController::class)->group(function () {
             Route::prefix('dashboard')->group(function () {
-                Route::get('/', 'index')->name('admin.dashboard');
+                Route::get('/', 'index')->name('dashboard');
             });
         });
 
@@ -40,6 +45,18 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
                 'tour-packages' => 'tourPackage',
             ]);
 
+        Route::resource('bookings', App\Http\Controllers\V3\Admin\BookingController::class);
+
+        Route::post(
+            'bookings/{booking}/payments',
+            [App\Http\Controllers\V3\Admin\BookingController::class, 'storePayment']
+        )->name('bookings.payments.store');
+
+        Route::post(
+            'bookings/{booking}/payments/{payment}/verify',
+            [App\Http\Controllers\V3\Admin\BookingController::class, 'verifyPayment']
+        )->name('bookings.payments.verify');
+
         // Toggle Popular
         Route::patch(
             'tour-packages/{tourPackage}/toggle-popular',
@@ -53,20 +70,53 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
         )->name('tour-packages.update-status');
     });
 
-    Route::group(['middleware' => 'auth'], function () {
-        Route::prefix('b')->group(function () {
-            Route::controller(App\Http\Controllers\V3\Users\DashboardController::class)->group(function () {
-                Route::prefix('dashboard')->group(function () {
-                    Route::get('/', 'index')->name('b.home');
-                });
-            });
-            Route::controller(App\Http\Controllers\V3\Users\PaketWisataController::class)->group(function () {
-                Route::prefix('trips')->group(function () {
-                    Route::get('/', 'index')->name('b.trip');
-                });
+    Route::prefix('b')
+        ->name('users.')
+        ->middleware(['auth'])
+        ->group(function () {
+        Route::controller(App\Http\Controllers\V3\Users\DashboardController::class)->group(function () {
+            Route::prefix('dashboard')->group(function () {
+                Route::get('/', 'index')->name('b.home');
             });
         });
+        Route::resource('bookings', App\Http\Controllers\V3\Users\BookingController::class);
+        Route::post(
+            'bookings/{booking}/payments',
+            [App\Http\Controllers\V3\Users\BookingController::class, 'storePayment']
+        )->name('bookings.payments.store');
+
+        Route::post(
+            'bookings/{booking}/payments/{payment}/verify',
+            [App\Http\Controllers\V3\Users\BookingController::class, 'verifyPayment']
+        )->name('bookings.payments.verify');
+
+        // Toggle Popular
+        Route::patch(
+            'tour-packages/{tourPackage}/toggle-popular',
+            [App\Http\Controllers\V3\Users\TourPackageController::class, 'togglePopular']
+        )->name('tour-packages.toggle-popular');
+
+        // Update Status
+        Route::patch(
+            'tour-packages/{tourPackage}/status',
+            [App\Http\Controllers\V3\Users\TourPackageController::class, 'updateStatus']
+        )->name('tour-packages.update-status');
     });
+
+    // Route::group(['middleware' => 'auth'], function () {
+    //     Route::prefix('b')->group(function () {
+    //         Route::controller(App\Http\Controllers\V3\Users\DashboardController::class)->group(function () {
+    //             Route::prefix('dashboard')->group(function () {
+    //                 Route::get('/', 'index')->name('b.home');
+    //             });
+    //         });
+    //         Route::controller(App\Http\Controllers\V3\Users\PaketWisataController::class)->group(function () {
+    //             Route::prefix('trips')->group(function () {
+    //                 Route::get('/', 'index')->name('b.trip');
+    //             });
+    //         });
+    //     });
+    // });
 
     // // Halaman Publik (Landing Pricelist & Reservasi Wisatawan)
     // Route::get('/', [PricelistController::class, 'index'])->name('pricelist.index');

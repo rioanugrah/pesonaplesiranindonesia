@@ -26,18 +26,7 @@
 
     <div class="sidebar-section-label">MAIN</div>
 
-    <a href="{{ route('b.home') }}" class="nav-item {{ request()->routeIs('b.home') ? 'bg-brand-600' : null}}">
-        <svg class="flex-shrink-0 {{ request()->routeIs('b.home') ? 'text-brand-500' : null }}" width="18" height="18" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" />
-            <rect x="14" y="3" width="7" height="7" />
-            <rect x="14" y="14" width="7" height="7" />
-            <rect x="3" y="14" width="7" height="7" />
-        </svg>
-        <span class="flex-1 {{ request()->routeIs('b.home') ? 'text-brand-500' : null }}">Dashboard</span>
-    </a>
-
-    <a href="{{ route('b.trip') }}" class="nav-item {{ request()->routeIs('b.trip') ? 'bg-brand-600' : null}}">
+    <a href="{{ route('users.bookings.index') }}" class="nav-item {{ request()->routeIs('b.trip') ? 'bg-brand-600' : null}}">
         <svg class="flex-shrink-0 {{ request()->routeIs('b.trip') ? 'text-brand-500' : null }}" width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -46,125 +35,8 @@
             <line x1="16" y1="17" x2="8" y2="17" />
             <polyline points="10 9 9 9 8 9" />
         </svg>
-        <span class="flex-1 {{ request()->routeIs('b.trip') ? 'text-brand-500' : null }}">Paket Wisata</span>
+        <span class="flex-1 {{ request()->routeIs('b.trip') ? 'text-brand-500' : null }}">Booking</span>
     </a>
-    <a href="invoices/invoices.html" class="nav-item" data-page="invoices">
-        <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-            <polyline points="10 9 9 9 8 9" />
-        </svg>
-        <span class="sidebar-label flex-1">Pesanan</span>
-    </a>
-    <a href="invoices/invoices.html" class="nav-item" data-page="invoices">
-        <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-            <polyline points="10 9 9 9 8 9" />
-        </svg>
-        <span class="sidebar-label flex-1">Invoices</span>
-    </a>
-
-    <!-- Inventory submenu -->
-    <div class="submenu-group" data-submenu="inventory">
-        <button class="nav-item submenu-toggle" data-page-group="inventory">
-            <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path
-                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                <line x1="12" y1="22.08" x2="12" y2="12" />
-            </svg>
-            <span class="sidebar-label flex-1 text-left">Inventory</span>
-            <span class="nav-toggle-icon sidebar-label">
-                <svg class="icon-plus" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                <svg class="icon-minus" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    style="display:none;">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-            </span>
-        </button>
-        <div class="submenu" id="submenu-inventory">
-            <a href="inventory/products.html" class="submenu-item" data-page="products">Products</a>
-            <a href="inventory/add-product.html" class="submenu-item" data-page="add-product">Add Product</a>
-            <a href="inventory/categories.html" class="submenu-item" data-page="categories">Categories</a>
-            <a href="inventory/brands.html" class="submenu-item" data-page="brands">Brands</a>
-            <a href="inventory/units.html" class="submenu-item" data-page="units">Units</a>
-            <a href="inventory/stock-adjustment.html" class="submenu-item" data-page="stock-adjustment">Stock
-                Adjustment</a>
-        </div>
-    </div>
-
-    <!-- Purchases submenu -->
-    <div class="submenu-group" data-submenu="purchases">
-        <button class="nav-item submenu-toggle" data-page-group="purchases">
-            <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
-            <span class="sidebar-label flex-1 text-left">Purchases</span>
-            <span class="nav-toggle-icon sidebar-label">
-                <svg class="icon-plus" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                <svg class="icon-minus" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    style="display:none;">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-            </span>
-        </button>
-        <div class="submenu" id="submenu-purchases">
-            <a href="purchases/purchases.html" class="submenu-item" data-page="purchases">All Purchases</a>
-            <a href="purchases/add-purchase.html" class="submenu-item" data-page="add-purchase">Add Purchase</a>
-            <a href="purchases/purchase-returns.html" class="submenu-item" data-page="purchase-returns">Purchase
-                Returns</a>
-        </div>
-    </div>
-
-    <!-- Sales submenu -->
-    <div class="submenu-group" data-submenu="sales">
-        <button class="nav-item submenu-toggle" data-page-group="sales">
-            <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="1" x2="12" y2="23" />
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-            <span class="sidebar-label flex-1 text-left">Sales</span>
-            <span class="nav-toggle-icon sidebar-label">
-                <svg class="icon-plus" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                <svg class="icon-minus" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    style="display:none;">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-            </span>
-        </button>
-        <div class="submenu" id="submenu-sales">
-            <a href="sales/sales.html" class="submenu-item" data-page="sales">All Sales</a>
-            <a href="sales/add-sale.html" class="submenu-item" data-page="add-sale">Point of Sale</a>
-            <a href="sales/sales-returns.html" class="submenu-item" data-page="sales-returns">Sales Returns</a>
-        </div>
-    </div>
 
     <!-- Sidebar User Profile -->
     <div id="sidebar-user" class="p-3 border-t" style="border-color:var(--border);flex-shrink:0;">

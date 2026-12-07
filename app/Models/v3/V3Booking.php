@@ -13,6 +13,11 @@ class V3Booking extends Model
 
     protected $table = 'v3_bookings';
 
+    public function getRouteKeyName()
+    {
+        return 'booking_code';
+    }
+
     protected $fillable = [
         'booking_code',
         'v3_tour_package_id',
@@ -50,5 +55,14 @@ class V3Booking extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(V3BookingPayment::class, 'v3_booking_id');
+    }
+
+    public function getRemainingAmountAttribute(): float
+    {
+        return max(
+            0,
+            (float) $this->total_amount -
+            (float) $this->paid_amount
+        );
     }
 }
