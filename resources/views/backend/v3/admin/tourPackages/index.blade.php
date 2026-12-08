@@ -916,6 +916,10 @@
         const storeUrl = @json(route('admin.tour-packages.store'));
         const updateBaseUrl = @json(url('admin/tour-packages'));
 
+        // Input jadwal terakhir dari Laravel jika validasi gagal.
+        const oldSchedules = @json(old('schedules', []));
+        const hasOldSchedules = @json(session()->hasOldInput('schedules'));
+
         let highlightIndex = 0;
         let includeIndex = 0;
         let excludeIndex = 0;
@@ -1594,9 +1598,56 @@
                 const isUpdate = @json(old('_method') === 'PUT');
                 const oldPackageId = @json(old('package_id'));
 
+                // Buka kembali modal sesuai proses sebelumnya.
                 openModal(isUpdate ? 'edit' : 'create', oldPackageId);
-                switchTab('tab-general');
-                showToast('Periksa kembali input yang belum valid.', 'error');
+
+                // Pulihkan jadwal yang dikirim sebelum validasi gagal.
+                // Jangan mengambil ulang jadwal dari database karena pengguna
+                // mungkin sudah mengubah tanggal, kuota, atau statusnya.
+                if (hasOldSchedules) {
+                    const scheduleContainer = document.getElementById('schedules-container');
+
+                    if (scheduleContainer) {
+                        scheduleContainer.innerHTML = '';
+                        scheduleIndex = 0;
+
+                        const schedulesToRestore = Array.isArray(oldSchedules)
+                            ? oldSchedules
+                            : Object.values(oldSchedules || {});
+
+                        schedulesToRestore.forEach(function(schedule) {
+                            addScheduleRow({
+                                departure_date: schedule?.departure_date ?? '',
+                                return_date: schedule?.return_date ?? '',
+                                quota_total: schedule?.quota_total ?? '',
+                                quota_booked: schedule?.quota_booked ?? 0,
+                                status: schedule?.status ?? 'open'
+                            });
+                        });
+                    }
+                }
+
+                // Jika kesalahan berasal dari jadwal, langsung tampilkan tab Jadwal.
+                const validationErrors = @json($errors->keys());
+                const hasScheduleError = validationErrors.some(function(key) {
+                    return key.startsWith('schedules');
+                });
+                const hasItineraryError = validationErrors.some(function(key) {
+                    return key.startsWith('itineraries');
+                });
+
+                if (hasScheduleError) {
+                    switchTab('tab-schedule');
+                } else if (hasItineraryError) {
+                    switchTab('tab-itinerary');
+                } else {
+                    switchTab('tab-general');
+                }
+
+                showToast(
+                    'Periksa kembali input yang belum valid. Input jadwal sebelumnya tetap dipertahankan.',
+                    'error'
+                );
             @endif
 
             @if (session('success'))

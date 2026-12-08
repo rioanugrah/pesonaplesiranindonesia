@@ -123,33 +123,82 @@
                                 </div>
                             </div>
 
-                            {{-- Jadwal Keberangkatan Paket (Muncul jika bukan Custom Trip) --}}
+                            {{-- Kalender Jadwal Keberangkatan Paket (Muncul jika bukan Custom Trip) --}}
                             <div id="schedule_wrapper">
-                                <label for="schedule_id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
                                     Jadwal Keberangkatan
                                 </label>
-                                <div class="relative">
-                                    <select name="v3_package_schedule_id" id="schedule_id"
-                                        class="w-full appearance-none pl-4 pr-10 py-3 text-sm text-slate-800 bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition cursor-pointer">
-                                        <option value="">-- Pilih Jadwal Keberangkatan --</option>
 
-                                        @foreach($schedules as $schedule)
-                                            <option value="{{ $schedule->id }}"
-                                                data-package="{{ $schedule->v3_tour_package_id }}"
-                                                data-date="{{ $schedule->departure_date }}"
-                                                @selected($selectedSchedule == $schedule->id)>
-                                                {{ \Carbon\Carbon::parse($schedule->departure_date)->translatedFormat('d F Y') }}
-                                                @if(isset($schedule->available_seats))
-                                                    (Sisa {{ $schedule->available_seats }} kuota)
-                                                @endif
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                                        </svg>
-                                    </span>
+                                {{-- Select tetap dipertahankan agar nama field dan integrasi controller tidak berubah. --}}
+                                <select name="v3_package_schedule_id" id="schedule_id" class="sr-only" tabindex="-1" aria-hidden="true">
+                                    <option value="">-- Pilih Jadwal Keberangkatan --</option>
+                                    @foreach($schedules as $schedule)
+                                        <option value="{{ $schedule->id }}"
+                                            data-package="{{ $schedule->v3_tour_package_id }}"
+                                            data-date="{{ $schedule->departure_date }}"
+                                            data-seats="{{ isset($schedule->available_seats) ? $schedule->available_seats : '' }}"
+                                            @selected($selectedSchedule == $schedule->id)>
+                                            {{ \Carbon\Carbon::parse($schedule->departure_date)->translatedFormat('d F Y') }}
+                                            @if(isset($schedule->available_seats))
+                                                (Sisa {{ $schedule->available_seats }} kuota)
+                                            @endif
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                <div id="departure_calendar" class="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+                                    <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-4 bg-slate-50 border-b border-slate-100">
+                                        <div>
+                                            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Kalender Keberangkatan</p>
+                                            <h3 id="calendar_month_label" class="mt-1 text-base font-extrabold text-slate-800" aria-live="polite">Memuat kalender...</h3>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" id="calendar_prev_month" aria-label="Bulan sebelumnya"
+                                                class="w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition flex items-center justify-center">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button" id="calendar_next_month" aria-label="Bulan berikutnya"
+                                                class="w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition flex items-center justify-center">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-3 sm:p-5">
+                                        <div class="grid grid-cols-7 gap-1 mb-2 text-center">
+                                            <span class="py-2 text-[10px] sm:text-xs font-bold text-slate-400">Sen</span>
+                                            <span class="py-2 text-[10px] sm:text-xs font-bold text-slate-400">Sel</span>
+                                            <span class="py-2 text-[10px] sm:text-xs font-bold text-slate-400">Rab</span>
+                                            <span class="py-2 text-[10px] sm:text-xs font-bold text-slate-400">Kam</span>
+                                            <span class="py-2 text-[10px] sm:text-xs font-bold text-slate-400">Jum</span>
+                                            <span class="py-2 text-[10px] sm:text-xs font-bold text-slate-400">Sab</span>
+                                            <span class="py-2 text-[10px] sm:text-xs font-bold text-slate-400">Min</span>
+                                        </div>
+                                        <div id="calendar_days" class="grid grid-cols-7 gap-1" role="group" aria-label="Tanggal keberangkatan">
+                                            {{-- Diisi oleh JavaScript berdasarkan jadwal paket yang dipilih. --}}
+                                        </div>
+
+                                        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] sm:text-xs text-slate-500">
+                                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Tersedia</span>
+                                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-300"></span>Tidak tersedia</span>
+                                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-white border-2 border-blue-600"></span>Dipilih</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="px-4 sm:px-5 py-3.5 bg-blue-50/70 border-t border-blue-100">
+                                        <div class="flex items-start gap-2.5">
+                                            <svg class="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M5 11h14M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                            </svg>
+                                            <p id="calendar_selected_label" class="text-xs leading-relaxed text-blue-800" aria-live="polite">
+                                                Pilih tanggal yang tersedia pada kalender.
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -377,6 +426,12 @@
         const departureDateInput = document.getElementById('departure_date');
         const paxInput = document.getElementById('pax_count');
 
+        const calendarMonthLabel = document.getElementById('calendar_month_label');
+        const calendarDays = document.getElementById('calendar_days');
+        const calendarSelectedLabel = document.getElementById('calendar_selected_label');
+        const calendarPrevButton = document.getElementById('calendar_prev_month');
+        const calendarNextButton = document.getElementById('calendar_next_month');
+
         const btnMinus = document.getElementById('btn-minus-pax');
         const btnPlus = document.getElementById('btn-plus-pax');
 
@@ -393,13 +448,17 @@
         const customTripNotice = document.getElementById('custom_trip_notice');
         const totalBox = document.getElementById('total_box');
 
-        // Hentikan inisialisasi dengan pesan yang jelas jika struktur HTML belum lengkap.
         const requiredElements = {
             packageSelect,
             scheduleSelect,
             scheduleWrapper,
             departureDateInput,
             paxInput,
+            calendarMonthLabel,
+            calendarDays,
+            calendarSelectedLabel,
+            calendarPrevButton,
+            calendarNextButton,
             btnMinus,
             btnPlus,
             summaryTitle,
@@ -426,6 +485,7 @@
 
         const MIN_PAX = 1;
         const MAX_PAX = 100;
+        let visibleMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
         function formatRupiah(value) {
             const amount = Number.isFinite(value) ? value : 0;
@@ -446,51 +506,246 @@
 
         function getPaxCount() {
             let pax = parseInt(paxInput.value, 10);
-
-            if (!Number.isFinite(pax)) {
-                pax = MIN_PAX;
-            }
-
+            if (!Number.isFinite(pax)) pax = MIN_PAX;
             pax = Math.min(MAX_PAX, Math.max(MIN_PAX, pax));
             paxInput.value = pax;
-
             return pax;
         }
 
         function getDateOnly(dateValue) {
             if (!dateValue) return '';
-
-            // Ambil hanya YYYY-MM-DD, meskipun data dari database berisi jam.
-            // Mendukung format: YYYY-MM-DD, YYYY-MM-DD HH:mm:ss, dan ISO YYYY-MM-DDTHH:mm:ss.
             const value = String(dateValue).trim();
             const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
-
             return match ? match[1] : '';
         }
 
-        function formatDepartureDate(dateValue) {
+        function parseLocalDate(dateValue) {
             const dateOnly = getDateOnly(dateValue);
-            if (!dateOnly) return '';
+            if (!dateOnly) return null;
 
-            // Parsing manual menghindari pergeseran tanggal akibat timezone UTC.
             const parts = dateOnly.split('-');
             const year = Number(parts[0]);
             const month = Number(parts[1]);
             const day = Number(parts[2]);
-
-            if (!year || !month || !day) return '';
+            if (!year || !month || !day) return null;
 
             const date = new Date(year, month - 1, day);
-            if (Number.isNaN(date.getTime())) return '';
+            if (
+                Number.isNaN(date.getTime()) ||
+                date.getFullYear() !== year ||
+                date.getMonth() !== month - 1 ||
+                date.getDate() !== day
+            ) {
+                return null;
+            }
 
-            // Gunakan toLocaleDateString, bukan toLocaleString/toLocaleTimeString,
-            // agar ringkasan hanya menampilkan tanggal tanpa pukul/jam.
-            return date.toLocaleDateString('id-ID', {
-                weekday: 'long',
+            return date;
+        }
+
+        function dateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return year + '-' + month + '-' + day;
+        }
+
+        function formatDepartureDate(dateValue, includeWeekday) {
+            const date = parseLocalDate(dateValue);
+            if (!date) return '';
+
+            const options = {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric'
+            };
+
+            if (includeWeekday) options.weekday = 'long';
+            return date.toLocaleDateString('id-ID', options);
+        }
+
+        function getAvailableSeats(option) {
+            if (!option || option.dataset.seats === undefined || option.dataset.seats === '') {
+                return null;
+            }
+
+            const seats = Number(option.dataset.seats);
+            return Number.isFinite(seats) ? seats : null;
+        }
+
+        function hasAvailableSeats(option) {
+            const seats = getAvailableSeats(option);
+            return seats === null || seats > 0;
+        }
+
+        function getPackageScheduleMap() {
+            const packageId = packageSelect.value;
+            const scheduleMap = new Map();
+
+            if (!packageId) return scheduleMap;
+
+            Array.from(scheduleSelect.options).forEach(function (option) {
+                if (!option.value || option.dataset.package !== packageId) return;
+
+                const date = getDateOnly(option.dataset.date || '');
+                if (!date) return;
+
+                if (!scheduleMap.has(date)) scheduleMap.set(date, []);
+                scheduleMap.get(date).push(option);
             });
+
+            return scheduleMap;
+        }
+
+        function getFirstAvailableSchedule(options) {
+            if (!Array.isArray(options)) return null;
+            return options.find(hasAvailableSeats) || null;
+        }
+
+        function updateCalendarSelectedLabel() {
+            const selectedOption = getSelectedScheduleOption();
+
+            if (
+                selectedOption &&
+                selectedOption.value !== '' &&
+                selectedOption.dataset.package === packageSelect.value
+            ) {
+                const selectedDate = getDateOnly(selectedOption.dataset.date || '');
+                const seats = getAvailableSeats(selectedOption);
+                let detail = 'Tanggal keberangkatan: ' + formatDepartureDate(selectedDate, true);
+
+                if (seats !== null) {
+                    detail += seats > 0
+                        ? ' · Sisa kuota ' + seats + ' peserta'
+                        : ' · Kuota telah habis';
+                }
+
+                calendarSelectedLabel.textContent = detail;
+                return;
+            }
+
+            const scheduleMap = getPackageScheduleMap();
+            const hasAnyAvailableDate = Array.from(scheduleMap.values()).some(function (options) {
+                return Boolean(getFirstAvailableSchedule(options));
+            });
+
+            calendarSelectedLabel.textContent = hasAnyAvailableDate
+                ? 'Pilih salah satu tanggal yang tersedia pada kalender.'
+                : 'Belum ada jadwal keberangkatan yang tersedia untuk paket ini.';
+        }
+
+        function createCalendarDay(date, options, isCurrentMonth) {
+            const dayButton = document.createElement('button');
+            const key = dateKey(date);
+            const availableOption = getFirstAvailableSchedule(options);
+            const isAvailable = Boolean(availableOption);
+            const selectedOption = getSelectedScheduleOption();
+            const selectedDate = selectedOption && selectedOption.value
+                ? getDateOnly(selectedOption.dataset.date || '')
+                : '';
+            const isSelected = selectedDate === key && selectedOption.dataset.package === packageSelect.value;
+            const isToday = key === dateKey(new Date());
+
+            dayButton.type = 'button';
+            dayButton.disabled = !isAvailable;
+            dayButton.className = [
+                'relative min-h-[48px] sm:min-h-[58px] rounded-xl border flex flex-col items-center justify-center gap-1 transition',
+                isSelected
+                    ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/20'
+                    : isAvailable
+                        ? 'bg-white border-blue-100 text-slate-700 hover:border-blue-400 hover:bg-blue-50 cursor-pointer'
+                        : 'bg-slate-50 border-transparent text-slate-300 cursor-not-allowed',
+                isToday && !isSelected ? 'ring-1 ring-inset ring-blue-400' : '',
+                !isCurrentMonth ? 'opacity-40' : ''
+            ].filter(Boolean).join(' ');
+
+            dayButton.setAttribute('aria-label', formatDepartureDate(key, true) + (isAvailable ? ', tersedia' : ', tidak tersedia'));
+            dayButton.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+            const number = document.createElement('span');
+            number.className = 'text-xs sm:text-sm font-extrabold leading-none';
+            number.textContent = String(date.getDate());
+            dayButton.appendChild(number);
+
+            if (isAvailable) {
+                const dot = document.createElement('span');
+                dot.className = 'w-1.5 h-1.5 rounded-full ' + (isSelected ? 'bg-white' : 'bg-blue-500');
+                dot.setAttribute('aria-hidden', 'true');
+                dayButton.appendChild(dot);
+
+                const seats = getAvailableSeats(availableOption);
+                if (seats !== null) {
+                    dayButton.title = 'Sisa kuota ' + seats + ' peserta';
+                } else {
+                    dayButton.title = 'Jadwal tersedia';
+                }
+
+                dayButton.addEventListener('click', function () {
+                    scheduleSelect.value = availableOption.value;
+                    updateSummary();
+                });
+            } else {
+                dayButton.title = 'Tidak ada jadwal pada tanggal ini';
+            }
+
+            return dayButton;
+        }
+
+        function renderCalendar() {
+            const year = visibleMonth.getFullYear();
+            const month = visibleMonth.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const mondayOffset = (firstDay.getDay() + 6) % 7;
+            const scheduleMap = getPackageScheduleMap();
+
+            calendarMonthLabel.textContent = visibleMonth.toLocaleDateString('id-ID', {
+                month: 'long',
+                year: 'numeric'
+            });
+            calendarDays.replaceChildren();
+
+            for (let blank = 0; blank < mondayOffset; blank += 1) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'min-h-[48px] sm:min-h-[58px]';
+                emptyCell.setAttribute('aria-hidden', 'true');
+                calendarDays.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day += 1) {
+                const currentDate = new Date(year, month, day);
+                const key = dateKey(currentDate);
+                const dayOptions = scheduleMap.get(key) || [];
+                calendarDays.appendChild(createCalendarDay(currentDate, dayOptions, true));
+            }
+
+            updateCalendarSelectedLabel();
+        }
+
+        function setCalendarMonthForPackage(resetMonth) {
+            if (!resetMonth) {
+                const selectedOption = getSelectedScheduleOption();
+                const selectedDate = selectedOption && selectedOption.value
+                    ? parseLocalDate(selectedOption.dataset.date || '')
+                    : null;
+
+                if (selectedDate && selectedOption.dataset.package === packageSelect.value) {
+                    visibleMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+                    return;
+                }
+            }
+
+            const scheduleMap = getPackageScheduleMap();
+            const todayKey = dateKey(new Date());
+            const dates = Array.from(scheduleMap.keys()).sort();
+            const upcomingDate = dates.find(function (date) {
+                return date >= todayKey && getFirstAvailableSchedule(scheduleMap.get(date));
+            });
+            const firstAvailableDate = upcomingDate || dates.find(function (date) {
+                return getFirstAvailableSchedule(scheduleMap.get(date));
+            });
+            const targetDate = firstAvailableDate ? parseLocalDate(firstAvailableDate) : new Date();
+
+            visibleMonth = new Date(targetDate.getFullYear(), targetDate.getMonth(), 1);
         }
 
         function filterSchedules(resetSelection) {
@@ -515,8 +770,6 @@
                 scheduleSelect.value = '';
             } else {
                 const selectedSchedule = getSelectedScheduleOption();
-
-                // Jangan gunakan jadwal yang bukan milik paket yang sedang dipilih.
                 if (
                     selectedSchedule &&
                     selectedSchedule.value !== '' &&
@@ -525,6 +778,8 @@
                     scheduleSelect.value = '';
                 }
             }
+
+            setCalendarMonthForPackage(resetSelection);
         }
 
         function updateSummary() {
@@ -566,16 +821,18 @@
                 departureDate = getDateOnly(scheduleOption.dataset.date || '');
             }
 
-            // Nilai ini hanya dikirim ke controller; pengguna tidak perlu mengisi tanggal lagi.
+            // Tetap mengirim tanggal terpilih ke controller tanpa meminta input tanggal terpisah.
             departureDateInput.value = departureDate;
 
             if (departureDate) {
-                summaryDateText.textContent = formatDepartureDate(departureDate);
+                summaryDateText.textContent = formatDepartureDate(departureDate, true);
             } else if (isCustomTrip) {
                 summaryDateText.textContent = 'Tanggal ditentukan setelah konsultasi';
             } else {
                 summaryDateText.textContent = 'Silakan pilih jadwal keberangkatan';
             }
+
+            renderCalendar();
         }
 
         packageSelect.addEventListener('change', function () {
@@ -583,7 +840,27 @@
             updateSummary();
         });
 
-        scheduleSelect.addEventListener('change', updateSummary);
+        scheduleSelect.addEventListener('change', function () {
+            const selectedOption = getSelectedScheduleOption();
+            if (selectedOption && selectedOption.value) {
+                const selectedDate = parseLocalDate(selectedOption.dataset.date || '');
+                if (selectedDate) {
+                    visibleMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+                }
+            }
+            updateSummary();
+        });
+
+        calendarPrevButton.addEventListener('click', function () {
+            visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+            renderCalendar();
+        });
+
+        calendarNextButton.addEventListener('click', function () {
+            visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+            renderCalendar();
+        });
+
         paxInput.addEventListener('input', updateSummary);
         paxInput.addEventListener('change', updateSummary);
 
@@ -599,7 +876,7 @@
             updateSummary();
         });
 
-        // Atur opsi jadwal saat halaman pertama kali dibuka, termasuk ketika validasi gagal.
+        // Inisialisasi kalender termasuk ketika halaman dibuka kembali setelah validasi gagal.
         filterSchedules(false);
         updateSummary();
     }
