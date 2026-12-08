@@ -178,6 +178,7 @@ class TripayController extends Controller
                             'status' => 'Success'
                         ]);
                         $datas['transaction']['v3Booking']->update([
+                            'paid_amount' => $data->amount_received,
                             'payment_status' => 'paid',
                             'booking_status' => 'confirmed'
                         ]);
@@ -330,7 +331,7 @@ class TripayController extends Controller
         curl_close($curl);
 
         // echo empty($error) ? $response : $error;
-        return $response ? $response : $error;
+        return $response ? json_decode($response) : $error;
     }
 
     public function handle_open_payment(Request $request)
