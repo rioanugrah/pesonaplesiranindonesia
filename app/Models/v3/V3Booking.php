@@ -57,7 +57,7 @@ class V3Booking extends Model
         return $this->hasMany(V3BookingPayment::class, 'v3_booking_id');
     }
 
-    public function paymentTripay(): BelongsTo
+    public function paymentTripay()
     {
         return $this->hasOne(V3BookingPayment::class, 'v3_booking_id', 'id');
     }
