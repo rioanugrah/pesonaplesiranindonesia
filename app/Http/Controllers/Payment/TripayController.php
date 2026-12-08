@@ -159,7 +159,8 @@ class TripayController extends Controller
         $status = strtoupper((string) $data->status);
 
         if ($data->is_closed_payment === 1) {
-            $datas['transaction'] = $this->payment->where('payment_references',$tripayReference)
+            $datas['transaction'] = $this->payment->with(['v3Booking'])
+                                            ->where('payment_references',$tripayReference)
                                             // ->where('status','Unpaid')
                                             ->first();
                                             // return $data;
@@ -171,14 +172,33 @@ class TripayController extends Controller
             }
             switch ($status) {
                 case 'PAID':
-                    $datas['transaction']->update([
-                        'payment_date' => Carbon::now(),
-                        'status' => 'Success'
-                    ]);
-
-                    $datas['transaction']['booking']->update([
-                        'status' => 'Confirmed'
-                    ]);
+                    if (env('VERSI') == 3) {
+                        $datas['transaction']->update([
+                            'payment_date' => Carbon::now(),
+                            'status' => 'Success'
+                        ]);
+                        $datas['transaction']['v3Booking']->update([
+                            'payment_status' => 'paid',
+                            'booking_status' => 'confirmed'
+                        ]);
+                        $datas['transaction']['v3Booking']['payments']->create([
+                            'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
+                            'payment_reference' => $tripayReference,
+                            'payment_method' => $data->payment_name,
+                            'payment_type' => 'full_payment',
+                            'amount' => $data->amount_received,
+                            'verified_at' => Carbon::now()
+                        ]);
+                    }else{
+                        $datas['transaction']->update([
+                            'payment_date' => Carbon::now(),
+                            'status' => 'Success'
+                        ]);
+    
+                        $datas['transaction']['booking']->update([
+                            'status' => 'Confirmed'
+                        ]);
+                    }
                     // $notifMail = $this->sendMail;
                     // $notifMail->sendMail(
                     //     $transaction->status,$transaction->transaction_code,$transaction->transaction_price,
@@ -187,47 +207,67 @@ class TripayController extends Controller
                     //     $transaction->transaction_qty,$transaction->transaction_reference,$transaction->verifikasi_tiket->kode_tiket
                     // );
                     try {
-                        \Mail::to(json_decode($datas['transaction']->payment_billing)->email)
-                                ->cc('rioanugrah999@gmail.com')
-                                ->send(new \App\Mail\Payment($datas['transaction']));
+                        // \Mail::to(json_decode($datas['transaction']->payment_billing)->email)
+                        //         ->cc('rioanugrah999@gmail.com')
+                        //         ->send(new \App\Mail\Payment($datas['transaction']));
 
-                        Telegram::sendMessage([
-                            'chat_id' => env('TELEGRAM_CHAT_ID'),
-                            'text' => 'Booking Code : '.$datas['transaction']['booking']['booking_code']."\n".
-                                    'Booking Name : '.$datas['transaction']['booking']['booking_name']."\n".
-                                    'Billing Name : '.json_decode($datas['transaction']['payment_billing'])->first_name.' '.json_decode($datas['transaction']['payment_billing'])->last_name."\n".
-                                    'Billing Email : '.json_decode($datas['transaction']['payment_billing'])->email."\n".
-                                    'Billing Phone : '.json_decode($datas['transaction']['payment_billing'])->phone."\n".
-                                    'Total : Rp. '.number_format($datas['transaction']['amount'],2,',','.')."\n".
-                                    'Status : '.$datas['transaction']['status']."\n".
-                                    'Tanggal Pembayaran : '.$datas['transaction']['payment_date']
-                        ]);
+                        // Telegram::sendMessage([
+                        //     'chat_id' => env('TELEGRAM_CHAT_ID'),
+                        //     'text' => 'Booking Code : '.$datas['transaction']['booking']['booking_code']."\n".
+                        //             'Booking Name : '.$datas['transaction']['booking']['booking_name']."\n".
+                        //             'Billing Name : '.json_decode($datas['transaction']['payment_billing'])->first_name.' '.json_decode($datas['transaction']['payment_billing'])->last_name."\n".
+                        //             'Billing Email : '.json_decode($datas['transaction']['payment_billing'])->email."\n".
+                        //             'Billing Phone : '.json_decode($datas['transaction']['payment_billing'])->phone."\n".
+                        //             'Total : Rp. '.number_format($datas['transaction']['amount'],2,',','.')."\n".
+                        //             'Status : '.$datas['transaction']['status']."\n".
+                        //             'Tanggal Pembayaran : '.$datas['transaction']['payment_date']
+                        // ]);
                     } catch (\Exception $th) {
 
                     }
                     break;
 
                 case 'EXPIRED':
-                    $datas['transaction']->update([
-                        // 'transaction_reference' => $data->reference,
-                        'status' => 'Failed'
-                    ]);
-
-                    $datas['transaction']['booking']->update([
-                        'status' => 'Cancelled'
-                    ]);
+                    if (env('VERSI') == 3) {
+                        $datas['transaction']->update([
+                            'status' => 'Failed'
+                        ]);
+                        $datas['transaction']['v3Booking']->update([
+                            'payment_status' => 'cancelled',
+                            'booking_status' => 'cancelled'
+                        ]);
+                    }else{
+                        $datas['transaction']->update([
+                            // 'transaction_reference' => $data->reference,
+                            'status' => 'Failed'
+                        ]);
+    
+                        $datas['transaction']['booking']->update([
+                            'status' => 'Cancelled'
+                        ]);
+                    }
 
                     break;
 
                 case 'FAILED':
-                    $datas['transaction']->update([
-                        // 'transaction_reference' => $data->reference,
-                        'status' => 'Failed'
-                    ]);
-
-                    $datas['transaction']['booking']->update([
-                        'status' => 'Cancelled'
-                    ]);
+                    if (env('VERSI') == 3) {
+                        $datas['transaction']->update([
+                            'status' => 'Failed'
+                        ]);
+                        $datas['transaction']['v3Booking']->update([
+                            'payment_status' => 'cancelled',
+                            'booking_status' => 'cancelled'
+                        ]);
+                    }else{
+                        $datas['transaction']->update([
+                            // 'transaction_reference' => $data->reference,
+                            'status' => 'Failed'
+                        ]);
+    
+                        $datas['transaction']['booking']->update([
+                            'status' => 'Cancelled'
+                        ]);
+                    }
 
                     break;
 

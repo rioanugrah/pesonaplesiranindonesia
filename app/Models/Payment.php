@@ -23,4 +23,9 @@ class Payment extends Model
     {
         return $this->belongsTo(\App\Models\Booking::class, 'id', 'payment_id');
     }
+
+    public function v3Booking()
+    {
+        return $this->belongsTo(\App\Models\v3\V3Booking::class, 'payment_order', 'booking_code');
+    }
 }

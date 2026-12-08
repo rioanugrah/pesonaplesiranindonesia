@@ -72,7 +72,7 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
 
     Route::prefix('b')
         ->name('users.')
-        ->middleware(['auth'])
+        ->middleware(['auth', 'throttle:10,1'])
         ->group(function () {
         Route::controller(App\Http\Controllers\V3\Users\DashboardController::class)->group(function () {
             Route::prefix('dashboard')->group(function () {
@@ -102,6 +102,8 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
             [App\Http\Controllers\V3\Users\TourPackageController::class, 'updateStatus']
         )->name('tour-packages.update-status');
     });
+
+    Route::get('payment/{reference}',[App\Http\Controllers\Payment\TripayController::class, 'detailTransaction']);
 
     // Route::group(['middleware' => 'auth'], function () {
     //     Route::prefix('b')->group(function () {

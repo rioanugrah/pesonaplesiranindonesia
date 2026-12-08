@@ -8,18 +8,31 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use App\Http\Controllers\Payment\TripayController;
+
 use Carbon\Carbon;
 
 use App\Models\v3\V3Booking;
 use App\Models\v3\V3BookingPayment;
 use App\Models\v3\V3TourPackage;
 use App\Models\v3\V3PackageSchedule;
+use App\Models\Payment;
+
 
 class BookingController extends Controller
 {
     /**
      * Daftar booking
      */
+
+    function __construct(
+        TripayController $tripayPayment,
+        Payment $payment
+    ){
+        $this->tripay_payment = $tripayPayment;
+        $this->payment = $payment;
+    }
+
     public function index(Request $request)
     {
         $query = V3Booking::with([
@@ -107,6 +120,9 @@ class BookingController extends Controller
             'tourPackage'
         )->get();
 
+        $data['listPayments'] = json_decode($this->tripay_payment->getPayment())->data;
+
+        // dd($data);
         return view(
             'backend.v3.users.bookings.create',
             $data
@@ -190,8 +206,10 @@ class BookingController extends Controller
             $validated['departure_date'] = $schedule->departure_date;
         }
 
+        
         // 5. Simpan transaksi ke database dengan lock untuk mencegah duplikasi kode invoice
-        $booking = DB::transaction(function () use ($validated, $unitPrice) {
+        $booking = DB::transaction(function () use ($request, $package, $validated, $unitPrice) {
+            // dd($package->title);
             $dateCode = now()->format('Ymd');
 
             $lastBookingCount = V3Booking::whereDate('created_at', today())
@@ -204,7 +222,42 @@ class BookingController extends Controller
             // Hapus field non-kolom database sebelum create
             unset($validated['agree_terms']);
 
-            return V3Booking::create([
+            $paymentDetail = $this->tripay_payment->requestTransaction(
+                $package->title,
+                $request->payment_method,
+                $totalAmount,
+                $request->customer_name,
+                '',
+                $request->customer_email,
+                $request->customer_phone,
+                $bookingCode,
+                // $url_return
+                route('users.bookings.show', $bookingCode)
+                // route('frontend.paymentSuccess')
+                // route('b.ticket_bromo.invoice',['transaction_code' => $input['transaction_code']])
+            );
+
+            $payment_references = json_decode($paymentDetail)->data->reference;
+
+            $payment_billing = json_encode([
+                'first_name' => $request->customer_name,
+                'last_name' => '',
+                'email' => $request->customer_email,
+                'phone' => $request->customer_phone,
+            ]);
+
+            $this->payment->create([
+                'id' => Str::uuid()->toString(),
+                'amount' => $totalAmount,
+                'fee_admin' => $request->payment_fee,
+                'payment_method' => $request->payment_method,
+                'payment_references' => $payment_references,
+                'payment_billing' => $payment_billing,
+                'payment_order' => $bookingCode,
+                'status' => 'Pending'
+            ]);
+
+            V3Booking::create([
                 ...$validated,
                 'booking_code'   => $bookingCode,
                 'unit_price'     => $unitPrice,
@@ -213,12 +266,18 @@ class BookingController extends Controller
                 'payment_status' => 'unpaid',
                 'booking_status' => 'pending', // Wajib pending untuk pemesanan baru dari user
             ]);
+
+            return json_decode($paymentDetail)->data->checkout_url;
+
+            // return redirect(json_decode($paymentDetail)->data->checkout_url);
         });
 
         // 6. Arahkan ke halaman detail/pembayaran booking
-        return redirect()
-            ->route('users.bookings.show', $booking)
-            ->with('success', 'Reservasi berhasil dibuat dengan kode ' . $booking->booking_code . '. Silakan selesaikan pembayaran Anda.');
+        // return $booking;
+        return redirect($booking);
+        // return redirect()
+        //     ->route('users.bookings.show', $booking)
+        //     ->with('success', 'Reservasi berhasil dibuat dengan kode ' . $booking->booking_code . '. Silakan selesaikan pembayaran Anda.');
     }
 
     /**
