@@ -181,7 +181,7 @@ class TripayController extends Controller
                             'payment_status' => 'paid',
                             'booking_status' => 'confirmed'
                         ]);
-                        $datas['transaction']['v3Booking']['paymentTripay']->create([
+                        $datas['transaction']['v3Booking']->paymentTripay()->create([
                             'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
                             'payment_reference' => $tripayReference,
                             'payment_method' => $data->payment_method,
