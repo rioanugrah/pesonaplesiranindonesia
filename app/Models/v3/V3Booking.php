@@ -59,7 +59,7 @@ class V3Booking extends Model
 
     public function paymentTripay(): BelongsTo
     {
-        return $this->belongsTo(V3BookingPayment::class, 'v3_package_schedule_id');
+        return $this->belongsTo(V3BookingPayment::class, 'v3_booking_id');
     }
 
     public function getRemainingAmountAttribute(): float
