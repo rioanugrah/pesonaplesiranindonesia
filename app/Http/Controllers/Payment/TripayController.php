@@ -190,12 +190,13 @@ class TripayController extends Controller
                         //     'verified_at' => Carbon::now()
                         // ]);
 
-                        return $data;
+                        // return $data;
 
                         return json_encode(
                             [
+                                'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
                                 'payment_reference' => $tripayReference,
-                                'payment_method' => $data->payment_name,
+                                'payment_method' => $data->payment_method,
                                 'payment_type' => 'full_payment',
                                 'amount' => $data->amount_received,
                                 'verified_at' => Carbon::now()
