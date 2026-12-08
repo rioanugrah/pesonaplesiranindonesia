@@ -181,27 +181,27 @@ class TripayController extends Controller
                             'payment_status' => 'paid',
                             'booking_status' => 'confirmed'
                         ]);
-                        // $datas['transaction']['v3Booking']->paymentTripay()->create([
-                        //     'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
-                        //     'payment_reference' => $tripayReference,
-                        //     'payment_method' => $data->payment_name,
-                        //     'payment_type' => 'full_payment',
-                        //     'amount' => $data->amount_received,
-                        //     'verified_at' => Carbon::now()
-                        // ]);
+                        $datas['transaction']['v3Booking']['paymentTripay']->create([
+                            'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
+                            'payment_reference' => $tripayReference,
+                            'payment_method' => $data->payment_method,
+                            'payment_type' => 'full_payment',
+                            'amount' => $data->amount_received,
+                            'verified_at' => Carbon::now()
+                        ]);
 
                         // return $data;
 
-                        return json_encode(
-                            [
-                                'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
-                                'payment_reference' => $tripayReference,
-                                'payment_method' => $data->payment_method,
-                                'payment_type' => 'full_payment',
-                                'amount' => $data->amount_received,
-                                'verified_at' => Carbon::now()
-                            ]
-                        );
+                        // return json_encode(
+                        //     [
+                        //         'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
+                        //         'payment_reference' => $tripayReference,
+                        //         'payment_method' => $data->payment_method,
+                        //         'payment_type' => 'full_payment',
+                        //         'amount' => $data->amount_received,
+                        //         'verified_at' => Carbon::now()
+                        //     ]
+                        // );
 
                         // $datas['transaction']['v3Booking']->paymentTripay()->create([
                         //     'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
