@@ -736,6 +736,20 @@
 
                             <div id="schedules-container" class="space-y-4"></div>
 
+                            <div class="flex items-center justify-between mt-5 mb-5">
+                                <div>
+                                    <h3 class="font-bold text-slate-800">Jadwal Keberangkatan</h3>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        Atur tanggal keberangkatan, kuota dan status.
+                                    </p>
+                                </div>
+
+                                <button type="button" onclick="addScheduleRow()" class="btn-add">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Tambah Jadwal
+                                </button>
+                            </div>
+
                         </section>
 
                     </div>
