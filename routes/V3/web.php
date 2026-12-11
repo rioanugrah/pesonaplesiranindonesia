@@ -104,6 +104,74 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
     });
 
     Route::get('payment/{reference}',[App\Http\Controllers\Payment\TripayController::class, 'detailTransaction']);
+    Route::get('/queue', function(){
+        // menjalankan Job di dalam queue
+        // $data = [
+        //     'toNumber'          => '082233684670',
+        //     'kodeBooking'       => 'INV-20261209114',
+        //     'namaPaket'         => 'Open Trip Bromo New Year',
+        //     'tanggalTrip'       => '31 Desember 2026',
+        //     'jumlahPeserta'     => 15,
+        //     'totalTagihan'      => 3500000,
+        //     'jumlahDibayar'     => 3500000,
+        //     'statusPembayaran'  => 'PAID',
+        // ];
+
+        // \Bus::dispatch(
+        //     (new \App\Jobs\SendWhatsappTripNotification($data))->onQueue('default')
+        // );
+
+        $datas['transaction'] = \App\Models\Payment::with(['v3Booking'])
+                                            ->where('payment_references','DEV-T30765429045WIGC7')
+                                            // ->where('status','Unpaid')
+                                            ->first();
+
+        // $notifWa = [
+        //     'toNumber'          => $datas['transaction']['v3Booking']['customer_phone'],
+        //     'kodeBooking'       => $datas['transaction']['v3Booking']['booking_code'],
+        //     'namaPaket'         => $datas['transaction']['v3Booking']['tourPackage']['title'],
+        //     'tanggalTrip'       => $datas['transaction']['v3Booking']['departure_date']->isoFormat('dddd, D MMMM Y'),
+        //     'jumlahPeserta'     => $datas['transaction']['v3Booking']['pax_count'],
+        //     'totalTagihan'      => 'Rp. '.number_format($datas['transaction']['v3Booking']['total_amount'],0,',','.'),
+        //     'jumlahDibayar'     => 'Rp. '.number_format($datas['transaction']['v3Booking']['paid_amount'],0,',','.'),
+        //     'statusPembayaran'  => 'Pembayaran Berhasil',
+        // ];
+
+        $notifWa = [
+            'toNumber'          => $datas['transaction']['v3Booking']['customer_phone'],
+            'kodeBooking'       => $datas['transaction']['v3Booking']['booking_code'],
+            'namaPaket'         => $datas['transaction']['v3Booking']['tourPackage']['title'],
+            'tanggalTrip'       => $datas['transaction']['v3Booking']['departure_date']->isoFormat('dddd, D MMMM Y'),
+            'jumlahPeserta'     => $datas['transaction']['v3Booking']['pax_count'],
+            'totalTagihan'      => $datas['transaction']['v3Booking']['total_amount'],
+            'jumlahDibayar'     => $datas['transaction']['v3Booking']['paid_amount'],
+            'statusPembayaran'  => 'PAID',
+        ];
+
+        // dd($notifWa);
+
+        \Bus::dispatch(
+            (new \App\Jobs\SendWhatsappTripNotification($notifWa))->onQueue('default')
+        );
+
+        // $result = \App\Jobs\SendWhatsappTripNotification::dispatch($data)
+        //                                         ->onQueue('default');
+
+        // return $result;
+        // \App\Jobs\SendWhatsappTripNotification::dispatch()
+        //     ->onQueue('default');
+
+        // $response = Http::withHeaders([
+        //     'Authorization' => 'Bearer '.env('WHATSAPP_API_KEY'),
+        //     'Accept' => 'application/json',
+        //     'Content-Type' => 'application/json',
+        // ])->post(env('WHATSAPP_API_URL').'/messages', [
+        //     'to' => '082233684670',
+        //     'text' => 'Halo',
+        // ]);
+        
+        // return $response;
+    });
 
     // Route::group(['middleware' => 'auth'], function () {
     //     Route::prefix('b')->group(function () {

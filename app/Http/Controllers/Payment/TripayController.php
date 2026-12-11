@@ -177,11 +177,13 @@ class TripayController extends Controller
                             'payment_date' => Carbon::now(),
                             'status' => 'Success'
                         ]);
+
                         $datas['transaction']['v3Booking']->update([
                             'paid_amount' => $data->amount_received,
                             'payment_status' => 'paid',
                             'booking_status' => 'confirmed'
                         ]);
+
                         $datas['transaction']['v3Booking']->paymentTripay()->create([
                             'v3_booking_id' => $datas['transaction']['v3Booking']['id'],
                             'payment_reference' => $tripayReference,
@@ -190,6 +192,21 @@ class TripayController extends Controller
                             'amount' => $data->amount_received,
                             'verified_at' => Carbon::now()
                         ]);
+
+                        $notifWa = [
+                            'toNumber'          => $datas['transaction']['v3Booking']['customer_phone'],
+                            'kodeBooking'       => $datas['transaction']['v3Booking']['booking_code'],
+                            'namaPaket'         => $datas['transaction']['v3Booking']['tourPackage']['title'],
+                            'tanggalTrip'       => $datas['transaction']['v3Booking']['departure_date']->isoFormat('dddd, D MMMM Y'),
+                            'jumlahPeserta'     => $datas['transaction']['v3Booking']['pax_count'],
+                            'totalTagihan'      => $datas['transaction']['v3Booking']['total_amount'],
+                            'jumlahDibayar'     => $datas['transaction']['v3Booking']['paid_amount'],
+                            'statusPembayaran'  => 'PAID',
+                        ];
+
+                        \Bus::dispatch(
+                            (new \App\Jobs\SendWhatsappTripNotification($notifWa))->onQueue('default')
+                        );
 
                         // return $data;
 
