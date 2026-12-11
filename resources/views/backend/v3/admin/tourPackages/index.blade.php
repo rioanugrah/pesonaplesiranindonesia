@@ -931,11 +931,11 @@
         ========================================================= */
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, char => ({
-                '&': '&',
-                '<': '<',
-                '>': '>',
-                '"': '"',
-                "'": ''
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
             })[char]);
         }
         // function escapeHtml(value) {
@@ -947,6 +947,13 @@
         //         "'": ''
         //     })[char];
         // }
+
+        function formatDateInput(value) {
+            if (!value) return '';
+            const str = String(value).trim();
+            const match = str.match(/^(\d{4}-\d{2}-\d{2})/);
+            return match ? match[1] : '';
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -1326,7 +1333,7 @@
                         <label class="form-label">Tanggal Berangkat</label>
                         <input type="date"
                             name="schedules[${index}][departure_date]"
-                            value="${escapeHtml(data.departure_date)}"
+                            value="${escapeHtml(formatDateInput(data.departure_date))}"
                             class="repeat-input">
                     </div>
 
@@ -1334,7 +1341,7 @@
                         <label class="form-label">Tanggal Pulang</label>
                         <input type="date"
                             name="schedules[${index}][return_date]"
-                            value="${escapeHtml(data.return_date)}"
+                            value="${escapeHtml(formatDateInput(data.return_date))}"
                             class="repeat-input">
                     </div>
 
