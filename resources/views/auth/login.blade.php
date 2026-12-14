@@ -168,44 +168,59 @@
                     <button type="button" id="tab-login" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl bg-white text-brand-700 font-heading font-bold text-sm shadow-sm transition">
                         Masuk (Login)
                     </button>
-                    {{-- <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-slate-500 hover:text-slate-800 font-heading font-bold text-sm transition">
+                    <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-slate-500 hover:text-slate-800 font-heading font-bold text-sm transition">
                         Daftar Akun
-                    </button> --}}
+                    </button>
                 </div>
 
                 <!-- LOGIN FORM -->
-                <form id="form-login" action="{{ route('login') }}" method="POST" class="space-y-4">
+                <form id="form-login" action="{{ route('login') }}" method="POST" novalidate class="space-y-4">
                     @csrf
                     <div>
                         <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900">Selamat Datang Kembali!</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1">Silakan masuk menggunakan email dan kata sandi akun Anda.</p>
                     </div>
 
-                    <div class="pt-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Email *</label>
+                    <!-- Alert Ringkasan Gagal Login -->
+                    <div id="login-error-alert" class="@if($errors->has('email') || $errors->has('password')) block @else hidden @endif p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                        <span id="login-error-summary">
+                            @error('email') {{ $message }} @enderror
+                            @if(!$errors->has('email') && $errors->has('password')) {{ $message }} @endif
+                        </span>
+                    </div>
+
+                    <div class="pt-1">
+                        <label for="login-email" class="block text-xs font-bold text-slate-700 mb-1.5">Email *</label>
                         <div class="relative">
                             <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                            <input type="email" name="email" id="login-email" required placeholder="nama@email.com" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                            <input type="email" name="email" id="login-email" value="{{ old('email') }}" required placeholder="nama@email.com" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border @error('email') border-rose-400 bg-rose-50/40 @else border-slate-200 @enderror text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
                         </div>
+                        <p id="login-email-error" class="mt-1.5 text-xs font-medium text-rose-600 @error('email') block @else hidden @enderror">
+                            @error('email') {{ $message }} @enderror
+                        </p>
                     </div>
 
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-xs font-bold text-slate-700">Password *</label>
+                            <label for="login-password" class="text-xs font-bold text-slate-700">Password *</label>
                             <button type="button" onclick="openForgotModal()" class="text-xs font-semibold text-brand-600 hover:underline">Lupa kata sandi?</button>
                         </div>
                         <div class="relative">
                             <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                            <input type="password" name="password" id="login-password" required placeholder="Masukkan kata sandi" class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                            <input type="password" name="password" id="login-password" required placeholder="Masukkan kata sandi" class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-50 border @error('password') border-rose-400 bg-rose-50/40 @else border-slate-200 @enderror text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
                             <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-700" aria-label="Tampilkan Kata Sandi">
                                 <i data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
+                        <p id="login-password-error" class="mt-1.5 text-xs font-medium text-rose-600 @error('password') block @else hidden @enderror">
+                            @error('password') {{ $message }} @enderror
+                        </p>
                     </div>
 
                     <div class="flex items-center justify-between pt-1">
                         <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-                            <input type="checkbox" checked class="rounded text-brand-600 focus:ring-brand-500">
+                            <input type="checkbox" name="remember" checked class="rounded text-brand-600 focus:ring-brand-500">
                             <span>Ingat sesi masuk saya</span>
                         </label>
                     </div>
@@ -214,117 +229,80 @@
                         <span>Masuk ke Akun</span>
                         <i data-lucide="log-in" class="w-4 h-4"></i>
                     </button>
-
-                    {{-- <!-- Divider -->
-                    <div class="relative py-3">
-                        <div class="absolute inset-0 flex items-center">
-                            <div class="w-full border-t border-slate-200"></div>
-                        </div>
-                        <div class="relative flex justify-center text-xs">
-                            <span class="px-3 bg-white text-slate-400 font-medium">atau lanjutkan dengan</span>
-                        </div>
-                    </div>
-
-                    <!-- Quick Social / Demo Login -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <button type="button" onclick="quickDemoLogin('Traveler Google')" class="py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center justify-center gap-2 transition">
-                            <span class="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">G</span>
-                            <span>Akun Google</span>
-                        </button>
-                        <button type="button" onclick="quickDemoLogin('Sahabat Plesiran')" class="py-2.5 px-4 rounded-xl border border-brand-200 bg-brand-50/60 hover:bg-brand-100/70 text-xs font-bold text-brand-700 flex items-center justify-center gap-2 transition">
-                            <i data-lucide="sparkles" class="w-4 h-4"></i>
-                            <span>Masuk Akun Demo</span>
-                        </button>
-                    </div> --}}
                 </form>
 
                 <!-- REGISTER FORM -->
-                {{-- <form id="form-register" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-4">
+                <form id="form-register" action="{{ route('register') }}" method="POST" novalidate class="hidden space-y-4">
+                    @csrf
                     <div>
                         <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900">Buat Akun Baru</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1">Bergabunglah bersama ribuan Sahabat Plesiran Indonesia.</p>
                     </div>
 
+                    <!-- Alert Ringkasan Gagal Register -->
+                    <div id="reg-error-alert" class="@if($errors->has('name') || $errors->has('password_confirmation')) block @else hidden @endif p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                        <span id="reg-error-summary">Periksa kembali data pendaftaran Anda sebelum melanjutkan.</span>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap *</label>
+                            <label for="reg-name" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap *</label>
                             <div class="relative">
                                 <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                                <input type="text" id="reg-name" required placeholder="Nama lengkap" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <input type="text" name="name" id="reg-name" value="{{ old('name') }}" required placeholder="Nama lengkap" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border @error('name') border-rose-400 bg-rose-50/40 @else border-slate-200 @enderror text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                             </div>
+                            <p id="reg-name-error" class="mt-1.5 text-xs font-medium text-rose-600 @error('name') block @else hidden @enderror">
+                                @error('name') {{ $message }} @enderror
+                            </p>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">No. WhatsApp *</label>
+                            <label for="reg-email" class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Email *</label>
                             <div class="relative">
-                                <i data-lucide="phone" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                                <input type="tel" id="reg-phone" required placeholder="0812-xxxx-xxxx" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                                <input type="email" name="email" id="reg-email" value="{{ old('email') }}" required placeholder="nama@email.com" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                             </div>
+                            <p id="reg-email-error" class="mt-1.5 text-xs font-medium text-rose-600 hidden"></p>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Email *</label>
-                        <div class="relative">
-                            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                            <input type="email" id="reg-email" required placeholder="nama@email.com" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Buat Kata Sandi *</label>
+                        <label for="reg-password" class="block text-xs font-bold text-slate-700 mb-1.5">Buat Kata Sandi *</label>
                         <div class="relative">
                             <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                            <input type="password" id="reg-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <input type="password" name="password" id="reg-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                             <button type="button" onclick="togglePasswordVisibility('reg-password', this)" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-700" aria-label="Tampilkan Kata Sandi">
                                 <i data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
+                        <p id="reg-password-error" class="mt-1.5 text-xs font-medium text-rose-600 hidden"></p>
                     </div>
 
-                    <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer pt-1">
-                        <input type="checkbox" required class="mt-0.5 rounded text-brand-600 focus:ring-brand-500">
-                        <span>Saya menyetujui <strong>Syarat & Ketentuan</strong> serta <strong>Kebijakan Privasi</strong> Pesona Plesiran Indonesia.</span>
-                    </label>
+                    <div>
+                        <label for="reg-password-confirmation" class="block text-xs font-bold text-slate-700 mb-1.5">Konfirmasi Kata Sandi *</label>
+                        <div class="relative">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                            <input type="password" name="password_confirmation" id="reg-password-confirmation" required minlength="6" placeholder="Ulangi kata sandi" class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button type="button" onclick="togglePasswordVisibility('reg-password-confirmation', this)" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-700" aria-label="Tampilkan Konfirmasi Kata Sandi">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p id="reg-password-confirmation-error" class="mt-1.5 text-xs font-medium text-rose-600 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer pt-1">
+                            <input type="checkbox" id="reg-terms" name="terms" required class="mt-0.5 rounded text-brand-600 focus:ring-brand-500">
+                            <span>Saya menyetujui <strong>Syarat & Ketentuan</strong> serta <strong>Kebijakan Privasi</strong> Pesona Plesiran Indonesia.</span>
+                        </label>
+                        <p id="reg-terms-error" class="mt-1.5 text-xs font-medium text-rose-600 hidden"></p>
+                    </div>
 
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
                         <span>Daftar Sekarang</span>
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
                     </button>
-                </form> --}}
-
-                <!-- LOGGED IN DASHBOARD PREVIEW STATE -->
-                {{-- <div id="logged-in-panel" class="hidden space-y-5 text-center py-4">
-                    <div class="w-16 h-16 rounded-3xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto">
-                        <i data-lucide="badge-check" class="w-9 h-9"></i>
-                    </div>
-                    <div>
-                        <span class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">Sesi Aktif</span>
-                        <h2 id="welcome-user-name" class="font-heading font-extrabold text-2xl text-slate-900 mt-2">Halo, Sahabat Plesiran!</h2>
-                        <p id="welcome-user-email" class="text-xs sm:text-sm text-slate-500 mt-1">member@plesiranindonesia.com</p>
-                    </div>
-
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-left space-y-2 text-xs">
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Status Keanggotaan</span>
-                            <span class="font-bold text-brand-600">Verified Member</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Poin Plesiran</span>
-                            <span class="font-bold text-amber-600">250 Poin</span>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                        <a href="https://wa.me/6285867224494?text=Halo%20Admin%20Pesona%20Plesiran,%20saya%20sudah%20login%20dan%20ingin%20booking%20paket%20wisata." target="_blank" class="flex-1 py-3 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
-                            <i data-lucide="compass" class="w-4 h-4"></i>
-                            <span>Pesan Paket Wisata</span>
-                        </a>
-                        <button type="button" onclick="handleLogout()" class="py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-2">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
-                            <span>Keluar</span>
-                        </button>
-                    </div>
-                </div> --}}
+                </form>
             </div>
         </div>
     </main>
@@ -365,7 +343,7 @@
 
     <!-- Toast Notification -->
     <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-3">
-        <i data-lucide="check-circle" class="w-4 h-4 text-accent-400"></i>
+        <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-accent-400 shrink-0"></i>
         <span id="toast-msg">Notifikasi</span>
     </div>
 
@@ -391,6 +369,7 @@
 
         function togglePasswordVisibility(inputId, btn) {
             const input = document.getElementById(inputId);
+            if (!input) return;
             if (input.type === 'password') {
                 input.type = 'text';
                 btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i>`;
@@ -401,43 +380,176 @@
             lucide.createIcons();
         }
 
-        function activateUserSession(name, email) {
-            document.getElementById('auth-tabs').classList.add('hidden');
-            document.getElementById('form-login').classList.add('hidden');
-            document.getElementById('form-register').classList.add('hidden');
-            document.getElementById('logged-in-panel').classList.remove('hidden');
-
-            document.getElementById('welcome-user-name').textContent = `Halo, ${name}!`;
-            document.getElementById('welcome-user-email').textContent = email;
-            lucide.createIcons();
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         }
 
-        // function handleLoginSubmit(e) {
-        //     e.preventDefault();
-        //     const email = document.getElementById('login-email').value.trim();
-        //     const displayName = email.split('@')[0];
-        //     activateUserSession(displayName, email);
-        //     showToast('Login berhasil! Selamat datang kembali.');
-        // }
+        function setFieldError(inputId, errorId, message) {
+            const input = document.getElementById(inputId);
+            const errorEl = document.getElementById(errorId);
 
-        function handleRegisterSubmit(e) {
-            e.preventDefault();
-            const name = document.getElementById('reg-name').value.trim();
-            const email = document.getElementById('reg-email').value.trim();
-            activateUserSession(name, email);
-            showToast('Pendaftaran berhasil! Akun Anda telah aktif.');
+            if (input && input.type !== 'checkbox') {
+                input.classList.remove('border-slate-200', 'bg-slate-50');
+                input.classList.add('border-rose-400', 'bg-rose-50/40');
+            }
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.classList.remove('hidden');
+            }
         }
 
-        function quickDemoLogin(label) {
-            activateUserSession(label, 'sahabat@plesiranindonesia.com');
-            showToast(`Berhasil masuk sebagai ${label}`);
+        function clearFieldError(inputId, errorId) {
+            const input = document.getElementById(inputId);
+            const errorEl = document.getElementById(errorId);
+
+            if (input && input.type !== 'checkbox') {
+                input.classList.remove('border-rose-400', 'bg-rose-50/40');
+                input.classList.add('border-slate-200', 'bg-slate-50');
+            }
+            if (errorEl) {
+                errorEl.textContent = '';
+                errorEl.classList.add('hidden');
+            }
         }
 
-        function handleLogout() {
-            document.getElementById('logged-in-panel').classList.add('hidden');
-            document.getElementById('auth-tabs').classList.remove('hidden');
-            switchAuthMode('login');
-            showToast('Anda telah keluar dari akun.');
+        function showFormAlert(alertId, summaryId, message) {
+            const alertBox = document.getElementById(alertId);
+            const summaryEl = document.getElementById(summaryId);
+            if (summaryEl) summaryEl.textContent = message;
+            if (alertBox) alertBox.classList.remove('hidden');
+        }
+
+        function hideFormAlert(alertId) {
+            const alertBox = document.getElementById(alertId);
+            if (alertBox) alertBox.classList.add('hidden');
+        }
+
+        function validateLoginForm() {
+            const emailInput = document.getElementById('login-email');
+            const passwordInput = document.getElementById('login-password');
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            let isValid = true;
+            let firstInvalidEl = null;
+
+            clearFieldError('login-email', 'login-email-error');
+            clearFieldError('login-password', 'login-password-error');
+            hideFormAlert('login-error-alert');
+
+            if (!email) {
+                setFieldError('login-email', 'login-email-error', 'Alamat email wajib diisi.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || emailInput;
+            } else if (!isValidEmail(email)) {
+                setFieldError('login-email', 'login-email-error', 'Format email tidak valid (contoh: nama@email.com).');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || emailInput;
+            }
+
+            if (!password) {
+                setFieldError('login-password', 'login-password-error', 'Kata sandi wajib diisi.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || passwordInput;
+            } else if (password.length < 6) {
+                setFieldError('login-password', 'login-password-error', 'Kata sandi minimal 6 karakter.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || passwordInput;
+            }
+
+            if (!isValid) {
+                showFormAlert(
+                    'login-error-alert',
+                    'login-error-summary',
+                    'Gagal masuk. Periksa kembali email dan kata sandi Anda.'
+                );
+                showToast('Gagal masuk: periksa isian form login Anda.', 'error');
+                if (firstInvalidEl) firstInvalidEl.focus();
+            }
+
+            return isValid;
+        }
+
+        function validateRegisterForm() {
+            const nameInput = document.getElementById('reg-name');
+            const emailInput = document.getElementById('reg-email');
+            const passwordInput = document.getElementById('reg-password');
+            const confirmInput = document.getElementById('reg-password-confirmation');
+            const termsInput = document.getElementById('reg-terms');
+
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmInput.value;
+            const termsChecked = termsInput.checked;
+
+            let isValid = true;
+            let firstInvalidEl = null;
+
+            clearFieldError('reg-name', 'reg-name-error');
+            clearFieldError('reg-email', 'reg-email-error');
+            clearFieldError('reg-password', 'reg-password-error');
+            clearFieldError('reg-password-confirmation', 'reg-password-confirmation-error');
+            clearFieldError('reg-terms', 'reg-terms-error');
+            hideFormAlert('reg-error-alert');
+
+            if (!name) {
+                setFieldError('reg-name', 'reg-name-error', 'Nama lengkap wajib diisi.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || nameInput;
+            } else if (name.length < 3) {
+                setFieldError('reg-name', 'reg-name-error', 'Nama lengkap minimal 3 karakter.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || nameInput;
+            }
+
+            if (!email) {
+                setFieldError('reg-email', 'reg-email-error', 'Alamat email wajib diisi.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || emailInput;
+            } else if (!isValidEmail(email)) {
+                setFieldError('reg-email', 'reg-email-error', 'Format email tidak valid.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || emailInput;
+            }
+
+            if (!password) {
+                setFieldError('reg-password', 'reg-password-error', 'Kata sandi wajib dibuat.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || passwordInput;
+            } else if (password.length < 6) {
+                setFieldError('reg-password', 'reg-password-error', 'Kata sandi minimal 6 karakter.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || passwordInput;
+            }
+
+            if (!confirmPassword) {
+                setFieldError('reg-password-confirmation', 'reg-password-confirmation-error', 'Konfirmasi kata sandi wajib diisi.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || confirmInput;
+            } else if (password !== confirmPassword) {
+                setFieldError('reg-password-confirmation', 'reg-password-confirmation-error', 'Konfirmasi kata sandi tidak cocok.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || confirmInput;
+            }
+
+            if (!termsChecked) {
+                setFieldError('reg-terms', 'reg-terms-error', 'Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi.');
+                isValid = false;
+                firstInvalidEl = firstInvalidEl || termsInput;
+            }
+
+            if (!isValid) {
+                showFormAlert(
+                    'reg-error-alert',
+                    'reg-error-summary',
+                    'Pendaftaran gagal. Lengkapi dan perbaiki kolom yang ditandai merah.'
+                );
+                showToast('Pendaftaran gagal: periksa kembali data Anda.', 'error');
+                if (firstInvalidEl) firstInvalidEl.focus();
+            }
+
+            return isValid;
         }
 
         function openForgotModal() {
@@ -450,19 +562,95 @@
 
         function handleForgotSubmit(e) {
             e.preventDefault();
-            const email = document.getElementById('reset-email').value;
+            const emailInput = document.getElementById('reset-email');
+            const email = emailInput.value.trim();
+            if (!isValidEmail(email)) {
+                showToast('Masukkan alamat email yang valid.', 'error');
+                return;
+            }
             closeForgotModal();
-            showToast(`Tautan reset kata sandi telah dikirim ke ${email}`);
+            showToast(`Tautan reset kata sandi telah dikirim ke ${email}`, 'success');
         }
 
-        function showToast(msg) {
+        function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = msg;
+            toastIcon.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle');
+            toastIcon.className = type === 'error'
+                ? 'w-4 h-4 text-rose-400 shrink-0'
+                : 'w-4 h-4 text-accent-400 shrink-0';
+
             toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3200);
+            lucide.createIcons();
+
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('form-login');
+            const registerForm = document.getElementById('form-register');
+
+            loginForm.addEventListener('submit', (e) => {
+                if (!validateLoginForm()) {
+                    e.preventDefault();
+                }
+            });
+
+            registerForm.addEventListener('submit', (e) => {
+                if (!validateRegisterForm()) {
+                    e.preventDefault();
+                }
+            });
+
+            // Bersihkan error saat pengguna mulai mengetik/mengubah input
+            document.getElementById('login-email').addEventListener('input', () => {
+                clearFieldError('login-email', 'login-email-error');
+                hideFormAlert('login-error-alert');
+            });
+
+            document.getElementById('login-password').addEventListener('input', () => {
+                clearFieldError('login-password', 'login-password-error');
+                hideFormAlert('login-error-alert');
+            });
+
+            document.getElementById('reg-name').addEventListener('input', () => {
+                clearFieldError('reg-name', 'reg-name-error');
+                hideFormAlert('reg-error-alert');
+            });
+
+            document.getElementById('reg-email').addEventListener('input', () => {
+                clearFieldError('reg-email', 'reg-email-error');
+                hideFormAlert('reg-error-alert');
+            });
+
+            document.getElementById('reg-password').addEventListener('input', () => {
+                clearFieldError('reg-password', 'reg-password-error');
+                hideFormAlert('reg-error-alert');
+            });
+
+            document.getElementById('reg-password-confirmation').addEventListener('input', () => {
+                clearFieldError('reg-password-confirmation', 'reg-password-confirmation-error');
+                hideFormAlert('reg-error-alert');
+            });
+
+            document.getElementById('reg-terms').addEventListener('change', () => {
+                clearFieldError('reg-terms', 'reg-terms-error');
+                hideFormAlert('reg-error-alert');
+            });
+
+            // Jika kembali dari server dengan error khusus register, buka tab register otomatis
+            @if($errors->has('name') || $errors->has('password_confirmation'))
+                switchAuthMode('register');
+                showToast('Pendaftaran gagal: periksa kembali data Anda.', 'error');
+            @elseif($errors->has('email') || $errors->has('password'))
+                switchAuthMode('login');
+                showToast('Gagal masuk: periksa kembali email dan kata sandi Anda.', 'error');
+            @endif
+
             lucide.createIcons();
         });
     </script>

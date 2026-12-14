@@ -29,7 +29,7 @@ class RegisterController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = 'my-dashboard/home';
+    protected $redirectTo = 'b/bookings';
 
     /**
      * Create a new controller instance.
@@ -53,6 +53,14 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ],[
+            'name.required' => 'Nama Wajib Diisi',
+            'email.required' => 'Email Wajib Diisi',
+            'email.email' => 'Email hanya menggunakan @',
+            'email.max' => 'Email maksimal 255 karakter',
+            'email.unique' => 'Email sudah ada',
+            'password.required' => 'Password Wajib diisi',
+            'password.min' => 'Password minimal 8 karakter',
         ]);
     }
 
