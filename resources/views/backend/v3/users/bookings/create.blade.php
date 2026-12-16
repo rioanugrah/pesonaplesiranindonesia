@@ -1051,6 +1051,17 @@
                     return year + '-' + month + '-' + day;
                 }
 
+                function getTodayKey() {
+                    return dateKey(new Date());
+                }
+
+                // Tanggal hari ini dan yang sudah lewat tidak boleh dipilih
+                function isPastOrToday(dateStr) {
+                    const normalized = getDateOnly(dateStr);
+                    if (!normalized) return true;
+                    return normalized <= getTodayKey();
+                }
+
                 function formatDepartureDate(dateValue, includeWeekday) {
                     const date = parseLocalDate(dateValue);
                     if (!date) return '';
@@ -1075,6 +1086,10 @@
                 }
 
                 function hasAvailableSeats(option) {
+                    if (!option) return false;
+                    const dateStr = getDateOnly(option.dataset.date || '');
+                    if (!dateStr || isPastOrToday(dateStr)) return false;
+
                     const seats = getAvailableSeats(option);
                     return seats === null || seats > 0;
                 }
@@ -1105,13 +1120,18 @@
 
                 function updateCalendarSelectedLabel() {
                     const selectedOption = getSelectedScheduleOption();
+                    const selectedDate = selectedOption && selectedOption.value ?
+                        getDateOnly(selectedOption.dataset.date || '') :
+                        '';
 
                     if (
                         selectedOption &&
                         selectedOption.value !== '' &&
-                        selectedOption.dataset.package === packageSelect.value
+                        selectedOption.dataset.package === packageSelect.value &&
+                        selectedDate &&
+                        !isPastOrToday(selectedDate) &&
+                        hasAvailableSeats(selectedOption)
                     ) {
-                        const selectedDate = getDateOnly(selectedOption.dataset.date || '');
                         const seats = getAvailableSeats(selectedOption);
                         let detail = 'Tanggal keberangkatan: ' + formatDepartureDate(selectedDate, true);
 
@@ -1126,8 +1146,10 @@
                     }
 
                     const scheduleMap = getPackageScheduleMap();
-                    const hasAnyAvailableDate = Array.from(scheduleMap.values()).some(function(options) {
-                        return Boolean(getFirstAvailableSchedule(options));
+                    const hasAnyAvailableDate = Array.from(scheduleMap.entries()).some(function(entry) {
+                        const dateStr = entry[0];
+                        const options = entry[1];
+                        return !isPastOrToday(dateStr) && Boolean(getFirstAvailableSchedule(options));
                     });
 
                     calendarSelectedLabel.textContent = hasAnyAvailableDate ?
@@ -1138,30 +1160,40 @@
                 function createCalendarDay(date, options, isCurrentMonth) {
                     const dayButton = document.createElement('button');
                     const key = dateKey(date);
-                    const availableOption = getFirstAvailableSchedule(options);
+                    const isExpiredOrToday = isPastOrToday(key);
+                    const availableOption = !isExpiredOrToday ? getFirstAvailableSchedule(options) : null;
                     const isAvailable = Boolean(availableOption);
                     const selectedOption = getSelectedScheduleOption();
                     const selectedDate = selectedOption && selectedOption.value ?
                         getDateOnly(selectedOption.dataset.date || '') :
                         '';
-                    const isSelected = selectedDate === key && selectedOption.dataset.package === packageSelect.value;
-                    const isToday = key === dateKey(new Date());
+                    const isSelected = isAvailable &&
+                        selectedDate === key &&
+                        selectedOption.dataset.package === packageSelect.value;
+                    const isToday = key === getTodayKey();
 
                     dayButton.type = 'button';
                     dayButton.disabled = !isAvailable;
+                    dayButton.setAttribute('aria-disabled', String(!isAvailable));
                     dayButton.className = [
                         'relative min-h-[48px] sm:min-h-[58px] rounded-xl border flex flex-col items-center justify-center gap-1 transition',
                         isSelected ?
                         'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/20' :
                         isAvailable ?
                         'bg-white border-blue-100 text-slate-700 hover:border-blue-400 hover:bg-blue-50 cursor-pointer' :
-                        'bg-slate-50 border-transparent text-slate-300 cursor-not-allowed',
-                        isToday && !isSelected ? 'ring-1 ring-inset ring-blue-400' : '',
+                        'bg-slate-100/80 border-slate-100 text-slate-300 line-through cursor-not-allowed opacity-60',
+                        isToday && !isSelected ? 'ring-1 ring-inset ring-slate-300 no-underline' : '',
                         !isCurrentMonth ? 'opacity-40' : ''
                     ].filter(Boolean).join(' ');
 
-                    dayButton.setAttribute('aria-label', formatDepartureDate(key, true) + (isAvailable ? ', tersedia' :
-                        ', tidak tersedia'));
+                    let statusLabel = ', tidak tersedia';
+                    if (isExpiredOrToday) {
+                        statusLabel = ', sudah lewat atau hari berjalan (tidak dapat dipilih)';
+                    } else if (isAvailable) {
+                        statusLabel = ', tersedia';
+                    }
+
+                    dayButton.setAttribute('aria-label', formatDepartureDate(key, true) + statusLabel);
                     dayButton.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
 
                     const number = document.createElement('span');
@@ -1186,6 +1218,8 @@
                             scheduleSelect.value = availableOption.value;
                             updateSummary();
                         });
+                    } else if (isExpiredOrToday) {
+                        dayButton.title = 'Tanggal sudah lewat atau hari berjalan';
                     } else {
                         dayButton.title = 'Tidak ada jadwal pada tanggal ini';
                     }
@@ -1227,8 +1261,11 @@
                 function setCalendarMonthForPackage(resetMonth) {
                     if (!resetMonth) {
                         const selectedOption = getSelectedScheduleOption();
-                        const selectedDate = selectedOption && selectedOption.value ?
-                            parseLocalDate(selectedOption.dataset.date || '') :
+                        const selectedDateStr = selectedOption && selectedOption.value ?
+                            getDateOnly(selectedOption.dataset.date || '') :
+                            '';
+                        const selectedDate = selectedDateStr && !isPastOrToday(selectedDateStr) ?
+                            parseLocalDate(selectedDateStr) :
                             null;
 
                         if (selectedDate && selectedOption.dataset.package === packageSelect.value) {
@@ -1238,15 +1275,12 @@
                     }
 
                     const scheduleMap = getPackageScheduleMap();
-                    const todayKey = dateKey(new Date());
+                    const todayKey = getTodayKey();
                     const dates = Array.from(scheduleMap.keys()).sort();
                     const upcomingDate = dates.find(function(date) {
-                        return date >= todayKey && getFirstAvailableSchedule(scheduleMap.get(date));
+                        return date > todayKey && getFirstAvailableSchedule(scheduleMap.get(date));
                     });
-                    const firstAvailableDate = upcomingDate || dates.find(function(date) {
-                        return getFirstAvailableSchedule(scheduleMap.get(date));
-                    });
-                    const targetDate = firstAvailableDate ? parseLocalDate(firstAvailableDate) : new Date();
+                    const targetDate = upcomingDate ? parseLocalDate(upcomingDate) : new Date();
 
                     visibleMonth = new Date(targetDate.getFullYear(), targetDate.getMonth(), 1);
                 }
@@ -1265,21 +1299,26 @@
                         }
 
                         const belongsToPackage = option.dataset.package === packageId;
+                        const optDate = getDateOnly(option.dataset.date || '');
+                        const isValidFutureDate = belongsToPackage && optDate && !isPastOrToday(optDate);
+
                         option.hidden = !belongsToPackage;
-                        option.disabled = !belongsToPackage;
+                        option.disabled = !isValidFutureDate;
                     });
 
-                    if (resetSelection || isCustomTrip) {
+                    const currentSelected = getSelectedScheduleOption();
+                    const currentSelectedDate = currentSelected && currentSelected.value ?
+                        getDateOnly(currentSelected.dataset.date || '') :
+                        '';
+
+                    if (
+                        resetSelection ||
+                        isCustomTrip ||
+                        !currentSelectedDate ||
+                        isPastOrToday(currentSelectedDate) ||
+                        (currentSelected && currentSelected.value !== '' && currentSelected.dataset.package !== packageId)
+                    ) {
                         scheduleSelect.value = '';
-                    } else {
-                        const selectedSchedule = getSelectedScheduleOption();
-                        if (
-                            selectedSchedule &&
-                            selectedSchedule.value !== '' &&
-                            selectedSchedule.dataset.package !== packageId
-                        ) {
-                            scheduleSelect.value = '';
-                        }
                     }
 
                     setCalendarMonthForPackage(resetSelection);
@@ -1302,7 +1341,6 @@
                     const paymentFee = isCustomTrip ? 0 : feeDetail.totalFee;
                     const grandTotal = isCustomTrip ? 0 : subtotal + paymentFee;
 
-                    // Sinkronkan nilai inputan ke form POST
                     feeFlatInput.value = String(feeDetail.flat);
                     feePercentInput.value = String(feeDetail.percent);
                     feeTotalInput.value = String(paymentFee);
@@ -1341,7 +1379,12 @@
                         scheduleOption.value !== '' &&
                         scheduleOption.dataset.package === packageSelect.value
                     ) {
-                        departureDate = getDateOnly(scheduleOption.dataset.date || '');
+                        const candidateDate = getDateOnly(scheduleOption.dataset.date || '');
+                        if (candidateDate && !isPastOrToday(candidateDate)) {
+                            departureDate = candidateDate;
+                        } else {
+                            scheduleSelect.value = '';
+                        }
                     }
 
                     departureDateInput.value = departureDate;
@@ -1389,7 +1432,13 @@
                 scheduleSelect.addEventListener('change', function() {
                     const selectedOption = getSelectedScheduleOption();
                     if (selectedOption && selectedOption.value) {
-                        const selectedDate = parseLocalDate(selectedOption.dataset.date || '');
+                        const selectedDateStr = getDateOnly(selectedOption.dataset.date || '');
+                        if (selectedDateStr && isPastOrToday(selectedDateStr)) {
+                            scheduleSelect.value = '';
+                            updateSummary();
+                            return;
+                        }
+                        const selectedDate = parseLocalDate(selectedDateStr);
                         if (selectedDate) {
                             visibleMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
                         }

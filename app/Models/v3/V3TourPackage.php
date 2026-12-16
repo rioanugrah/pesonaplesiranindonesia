@@ -105,4 +105,9 @@ class V3TourPackage extends Model
     {
         return $this->hasMany(V3Booking::class, 'v3_tour_package_id');
     }
+
+    public function tourPackageSchedules(): HasMany
+    {
+        return $this->hasMany(V3PackageSchedule::class, 'v3_tour_package_id');
+    }
 }

@@ -104,6 +104,46 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
     });
 
     Route::get('/queue', function(){
+        // $tourPackages = App\Models\v3\V3TourPackage::with('tourPackageSchedules')->select('id')->where('status','active')->get();
+
+        // $startDate    = \Carbon\Carbon::now()->startOfWeek();
+        // $endDate      = \Carbon\Carbon::now()->startOfWeek()->addWeeks(2);
+        // $period       = \Carbon\CarbonPeriod::create($startDate, $endDate);
+        // $durationDays = 1;
+
+        // foreach ($tourPackages as $tourPackage) {
+        //     // Ambil relasi yang tersedia (sesuaikan 'tourPackageSchedules' jika nama relasi di model memang itu)
+        //     $rawSchedules = $tourPackage->tourPackageSchedules ?? $tourPackage->tourPackageSchedule ?? collect();
+        //     $schedules    = collect($rawSchedules instanceof \Illuminate\Support\Collection || is_iterable($rawSchedules)
+        //         ? $rawSchedules
+        //         : [$rawSchedules]
+        //     )->filter();
+
+        //     foreach ($period as $departureCarbon) {
+        //         $departureDate = $departureCarbon->copy()->format('Y-m-d');
+        //         $returnDate    = $departureCarbon->copy()->addDays($durationDays)->format('Y-m-d');
+
+        //         $alreadyExists = $schedules->contains(function ($schedule) use ($departureDate, $returnDate) {
+        //             $dep = $schedule->departure_date instanceof \Carbon\CarbonInterface
+        //                 ? $schedule->departure_date->format('Y-m-d')
+        //                 : \Carbon\Carbon::parse($schedule->departure_date)->format('Y-m-d');
+
+        //             $ret = $schedule->return_date instanceof \Carbon\CarbonInterface
+        //                 ? $schedule->return_date->format('Y-m-d')
+        //                 : \Carbon\Carbon::parse($schedule->return_date)->format('Y-m-d');
+
+        //             return $dep === $departureDate && $ret === $returnDate;
+        //         });
+
+        //         if (! $alreadyExists) {
+        //             App\Models\v3\V3PackageSchedule::create([
+        //                 'v3_tour_package_id' => $tourPackage->id,
+        //                 'departure_date'     => $departureDate,
+        //                 'return_date'        => $returnDate,
+        //             ]);
+        //         }
+        //     }
+        // }
     });
 
     // Route::group(['middleware' => 'auth'], function () {

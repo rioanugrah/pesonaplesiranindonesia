@@ -16,6 +16,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('queue:work --stop-when-empty')
                 ->everyMinute()
                 ->withoutOverlapping();
+
+        // $schedule->command('app:trip-schedule-cron')->everyMinute();
     }
 
     /**
