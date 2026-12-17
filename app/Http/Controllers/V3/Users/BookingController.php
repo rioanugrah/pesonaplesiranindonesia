@@ -132,10 +132,10 @@ class BookingController extends Controller
     /**
      * Simpan booking
      */
+    
     public function store(Request $request)
     {
-        // 1. Validasi hanya input yang boleh diisi oleh user
-        // Catatan: 'unit_price' dan 'booking_status' TIDAK diterima dari request user demi keamanan!
+        // 1. Validasi input dari user
         $validated = $request->validate([
             'v3_tour_package_id' => [
                 'nullable',
@@ -161,67 +161,123 @@ class BookingController extends Controller
             'agree_terms.accepted'          => 'Anda harus menyetujui Syarat & Ketentuan terlebih dahulu.',
         ]);
 
-        // 2. Pastikan Custom Trip tidak menyertakan ID jadwal paket
-        if (empty($validated['v3_tour_package_id']) && !empty($validated['v3_package_schedule_id'])) {
-            return back()->withInput()->withErrors([
-                'v3_package_schedule_id' => 'Custom Trip tidak dapat menggunakan jadwal paket reguler.',
-            ]);
-        }
-
-        // 3. Tentukan harga resmi dari database (Anti-manipulasi harga dari sisi client)
+        // 2. Inisialisasi variabel paket
+        $package = null;
         $unitPrice = 0;
 
-        // dd($package = V3TourPackage::findOrFail($validated['v3_tour_package_id']));
-        if (!empty($validated['v3_tour_package_id'])) {
-            $package = V3TourPackage::findOrFail($validated['v3_tour_package_id']);
+        $actualPax = (int) $validated['pax_count'];
 
-            if (!$package->status == 'active') {
-                // dd('ok');
+        $packageCount = 1;
+        $billablePax = $actualPax;
+
+        $isPrivate = false;
+        $minPax = 1;
+
+        // 3. Ambil harga dan informasi paket dari database
+        if (!empty($validated['v3_tour_package_id'])) {
+
+            $package = V3TourPackage::findOrFail(
+                $validated['v3_tour_package_id']
+            );
+
+            // Pastikan paket masih aktif
+            if ($package->status !== 'active') {
                 return back()->withInput()->withErrors([
                     'v3_tour_package_id' => 'Maaf, paket wisata yang dipilih sedang tidak tersedia.',
                 ]);
             }
 
             $unitPrice = (float) ($package->price ?? 0);
+
+            $tripType = strtolower((string) ($package->trip_type ?? ''));
+
+            $minPax = max(1, (int) ($package->min_pax ?? 1));
+
+            // 4. Perhitungan khusus Private Trip
+            if ($tripType === 'private') {
+
+                $isPrivate = true;
+
+                // Hitung jumlah paket berdasarkan kelipatan min_pax
+                $packageCount = (int) ceil($actualPax / $minPax);
+
+                // Jumlah pax yang dikenakan biaya
+                $billablePax = $packageCount * $minPax;
+
+            } else {
+
+                // Open Trip tetap dihitung berdasarkan peserta aktual
+                $packageCount = 1;
+                $billablePax = $actualPax;
+            }
         }
 
-        // 4. Validasi kesesuaian jadwal & ketersediaan kuota (jika user memilih jadwal open trip)
-        if (!empty($validated['v3_package_schedule_id'])) {
-            $schedule = V3PackageSchedule::findOrFail($validated['v3_package_schedule_id']);
+        // 5. Custom Trip belum memiliki harga resmi
+        // Jangan membuat transaksi pembayaran dengan nominal nol.
+        if (!$package) {
+            return back()->withInput()->withErrors([
+                'v3_tour_package_id' => 'Custom Trip harus dikonfirmasi dan diberikan harga terlebih dahulu oleh tim kami.',
+            ]);
+        }
 
-            if ((int) $schedule->v3_tour_package_id !== (int) $validated['v3_tour_package_id']) {
+        // 6. Hitung total harga berdasarkan hasil perhitungan server
+        $totalAmount = $unitPrice * $billablePax;
+
+        // 7. Validasi jadwal dan ketersediaan kuota
+        if (!empty($validated['v3_package_schedule_id'])) {
+
+            $schedule = V3PackageSchedule::findOrFail(
+                $validated['v3_package_schedule_id']
+            );
+
+            if ((int) $schedule->v3_tour_package_id !== (int) $package->id) {
                 return back()->withInput()->withErrors([
                     'v3_package_schedule_id' => 'Jadwal yang dipilih tidak sesuai dengan paket wisata.',
                 ]);
             }
 
-            // Cek sisa kuota jika kolom available_seats / quota tersedia di tabel jadwal
-            if (isset($schedule->available_seats) && $schedule->available_seats < $validated['pax_count']) {
+            // Kuota menggunakan jumlah peserta aktual,
+            // bukan billablePax hasil pembulatan private trip.
+            if (
+                isset($schedule->quota_total) &&
+                (int) $schedule->quota_total < $actualPax
+            ) {
                 return back()->withInput()->withErrors([
-                    'pax_count' => "Sisa kuota untuk jadwal ini hanya {$schedule->available_seats} kursi.",
+                    'pax_count' => "Sisa kuota untuk jadwal ini hanya {$schedule->quota_total} kursi.",
                 ]);
             }
 
-            // Sinkronkan tanggal keberangkatan dengan tanggal resmi jadwal
+            // Gunakan tanggal keberangkatan resmi dari jadwal
             $validated['departure_date'] = $schedule->departure_date;
         }
 
-        
-        // 5. Simpan transaksi ke database dengan lock untuk mencegah duplikasi kode invoice
-        $booking = DB::transaction(function () use ($request, $package, $validated, $unitPrice) {
-            // dd($package->title);
+        // 8. Simpan transaksi
+        $booking = DB::transaction(function () use (
+            $request,
+            $package,
+            $validated,
+            $unitPrice,
+            $totalAmount,
+            $actualPax,
+            $packageCount,
+            $billablePax,
+            $isPrivate,
+            $minPax
+        ) {
+
             $dateCode = now()->format('Ymd');
 
             $lastBookingCount = V3Booking::whereDate('created_at', today())
                 ->lockForUpdate()
                 ->count();
 
-            $bookingCode = 'INV-' . $dateCode . '-' . str_pad($lastBookingCount + 1, 3, '0', STR_PAD_LEFT);
-            $totalAmount = $unitPrice * $validated['pax_count'];
+            $bookingCode = 'INV-' . $dateCode . '-' .
+                str_pad($lastBookingCount + 1, 3, '0', STR_PAD_LEFT);
 
-            // Hapus field non-kolom database sebelum create
+            // Hapus field yang bukan kolom tabel booking
             unset($validated['agree_terms']);
 
+            // 9. Request pembayaran Tripay
             $paymentDetail = $this->tripay_payment->requestTransaction(
                 $package->title,
                 $request->payment_method,
@@ -231,53 +287,65 @@ class BookingController extends Controller
                 $request->customer_email,
                 $request->customer_phone,
                 $bookingCode,
-                // $url_return
                 route('users.bookings.show', $bookingCode)
-                // route('frontend.paymentSuccess')
-                // route('b.ticket_bromo.invoice',['transaction_code' => $input['transaction_code']])
             );
 
-            $payment_references = json_decode($paymentDetail)->data->reference;
+            $paymentResponse = json_decode($paymentDetail);
 
-            $payment_billing = json_encode([
+            if (
+                !$paymentResponse ||
+                !isset($paymentResponse->data->reference) ||
+                !isset($paymentResponse->data->checkout_url)
+            ) {
+                throw new \Exception('Gagal membuat transaksi pembayaran. Silakan coba kembali.');
+            }
+
+            $paymentReferences = $paymentResponse->data->reference;
+
+            $paymentBilling = json_encode([
                 'first_name' => $request->customer_name,
-                'last_name' => '',
-                'email' => $request->customer_email,
-                'phone' => $request->customer_phone,
+                'last_name'  => '',
+                'email'      => $request->customer_email,
+                'phone'      => $request->customer_phone,
             ]);
 
+            // 10. Simpan data pembayaran
             $this->payment->create([
-                'id' => Str::uuid()->toString(),
-                'amount' => $totalAmount,
-                'fee_admin' => $request->payment_fee,
-                'payment_method' => $request->payment_method,
-                'payment_references' => $payment_references,
-                'payment_billing' => $payment_billing,
-                'payment_order' => $bookingCode,
-                'status' => 'Pending'
+                'id'                 => Str::uuid()->toString(),
+                'amount'             => $totalAmount,
+                'fee_admin'          => $request->payment_fee,
+                'payment_method'     => $request->payment_method,
+                'payment_references' => $paymentReferences,
+                'payment_billing'    => $paymentBilling,
+                'payment_order'      => $bookingCode,
+                'status'             => 'Pending',
             ]);
 
+            // 11. Simpan booking
             V3Booking::create([
                 ...$validated,
+
                 'booking_code'   => $bookingCode,
+
+                // Harga satuan tetap harga per orang
                 'unit_price'     => $unitPrice,
+
+                // Jumlah peserta tetap jumlah aktual
+                'pax_count'      => $actualPax,
+
+                // Total sudah menggunakan perhitungan private trip
                 'total_amount'   => $totalAmount,
+
                 'paid_amount'    => 0,
                 'payment_status' => 'unpaid',
-                'booking_status' => 'pending', // Wajib pending untuk pemesanan baru dari user
+                'booking_status' => 'pending',
             ]);
 
-            return json_decode($paymentDetail)->data->checkout_url;
-
-            // return redirect(json_decode($paymentDetail)->data->checkout_url);
+            return $paymentResponse->data->checkout_url;
         });
 
-        // 6. Arahkan ke halaman detail/pembayaran booking
-        // return $booking;
-        return redirect($booking);
-        // return redirect()
-        //     ->route('users.bookings.show', $booking)
-        //     ->with('success', 'Reservasi berhasil dibuat dengan kode ' . $booking->booking_code . '. Silakan selesaikan pembayaran Anda.');
+        // 12. Redirect ke halaman pembayaran Tripay
+        return redirect()->away($booking);
     }
 
     /**

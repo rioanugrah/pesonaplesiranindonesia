@@ -57,6 +57,7 @@ class SendWhatsappTripNotification implements ShouldQueue
         $message .= "🏝️ Paket Trip: {$this->data['namaPaket']}\n";
         $message .= "📅 Tanggal Keberangkatan: {$this->data['tanggalTrip']}\n";
         $message .= "👥 Jumlah Peserta: {$this->data['jumlahPeserta']} Orang\n\n";
+        $message .= "📒 Permintaan Khusus / Titik Kumpul: {$this->data['notes']}\n\n";
 
         $message .= "💰 *DETAIL PEMBAYARAN*\n";
         $message .= "━━━━━━━━━━━━━━━━\n";

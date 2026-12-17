@@ -9,8 +9,8 @@
         $selectedSchedule = old('v3_package_schedule_id', request('schedule_id', ''));
     @endphp
 
-    <div class="min-h-screen bg-slate-50/80 py-10 sm:py-14">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-slate-50/80">
+        <div class="mx-auto px-4 sm:px-6 lg:px-8">
 
             {{-- HEADER & STEP INDICATOR --}}
             <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -121,13 +121,20 @@
 
                                     <select name="v3_tour_package_id" id="package_id" class="sr-only" tabindex="-1"
                                         aria-hidden="true">
-                                        <option value="" data-price="0" data-title="Custom Trip (Request Rute Khusus)"
-                                            @selected($selectedPackage == '')>
+                                        <option value="" data-price="0" data-trip-type="" data-min-pax="1"
+                                            data-title="Custom Trip (Request Rute Khusus)" @selected($selectedPackage == '')>
                                             Custom Trip (Request Rute & Jadwal Sendiri)
                                         </option>
 
                                         @foreach ($packages as $package)
-                                            <option value="{{ $package->id }}" data-price="{{ $package->price ?? 0 }}"
+                                            @php
+                                                $pkgTripType = strtolower((string) ($package->trip_type ?? ''));
+                                                $pkgMinPax = max(1, (int) ($package->min_pax ?? 1));
+                                            @endphp
+                                            <option value="{{ $package->id }}"
+                                                data-price="{{ $package->price ?? 0 }}"
+                                                data-trip-type="{{ $pkgTripType }}"
+                                                data-min-pax="{{ $pkgMinPax }}"
                                                 data-title="{{ $package->title }}" @selected($selectedPackage == $package->id)>
                                                 {{ $package->title }} — Rp
                                                 {{ number_format($package->price ?? 0, 0, ',', '.') }}/org
@@ -151,8 +158,8 @@
                                                     : asset('storage/' . ltrim($rawCustomImg, '/')))
                                                 : null;
                                         @endphp
-                                        <button type="button" data-package-card data-value=""
-                                            aria-pressed="{{ $isCustomSelected ? 'true' : 'false' }}"
+                                        <button type="button" data-package-card data-value="" data-trip-type=""
+                                            data-min-pax="1" aria-pressed="{{ $isCustomSelected ? 'true' : 'false' }}"
                                             class="group text-left rounded-2xl border-2 overflow-hidden transition cursor-pointer flex flex-col {{ $isCustomSelected ? 'border-blue-600 bg-blue-50/40 ring-4 ring-blue-500/10' : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-xs' }}">
                                             <div
                                                 class="relative h-32 w-full bg-gradient-to-br from-slate-800 via-slate-900 to-blue-950 overflow-hidden">
@@ -228,9 +235,12 @@
 
                                                 $priceVal = (float) ($package->price ?? 0);
                                                 $destinationName = optional($package->destination)->name;
+                                                $pkgTripType = strtolower((string) ($package->trip_type ?? ''));
+                                                $pkgMinPax = max(1, (int) ($package->min_pax ?? 1));
                                             @endphp
 
                                             <button type="button" data-package-card data-value="{{ $package->id }}"
+                                                data-trip-type="{{ $pkgTripType }}" data-min-pax="{{ $pkgMinPax }}"
                                                 aria-pressed="{{ $isPkgSelected ? 'true' : 'false' }}"
                                                 class="group text-left rounded-2xl border-2 overflow-hidden transition cursor-pointer flex flex-col {{ $isPkgSelected ? 'border-blue-600 bg-blue-50/40 ring-4 ring-blue-500/10' : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-xs' }}">
                                                 <div class="relative h-32 w-full bg-slate-100 overflow-hidden">
@@ -266,6 +276,13 @@
                                                         <span
                                                             class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-slate-900/75 backdrop-blur-xs text-white text-[10px] font-bold">
                                                             {{ $package->duration_text }}
+                                                        </span>
+                                                    @endif
+
+                                                    @if ($pkgTripType === 'private')
+                                                        <span
+                                                            class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-indigo-600/90 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+                                                            Private · Min {{ $pkgMinPax }} Pax
                                                         </span>
                                                     @endif
 
@@ -328,11 +345,15 @@
                                             <option value="{{ $schedule->id }}"
                                                 data-package="{{ $schedule->v3_tour_package_id }}"
                                                 data-date="{{ $schedule->departure_date }}"
+                                                data-quota-total="{{ isset($schedule->quota_total) ? $schedule->quota_total : '' }}"
                                                 data-seats="{{ isset($schedule->available_seats) ? $schedule->available_seats : '' }}"
                                                 @selected($selectedSchedule == $schedule->id)>
                                                 {{ \Carbon\Carbon::parse($schedule->departure_date)->translatedFormat('d F Y') }}
+                                                @if (isset($schedule->quota_total))
+                                                    — Kuota {{ $schedule->quota_total }} peserta
+                                                @endif
                                                 @if (isset($schedule->available_seats))
-                                                    (Sisa {{ $schedule->available_seats }} kuota)
+                                                    (Sisa {{ $schedule->available_seats }} peserta)
                                                 @endif
                                             </option>
                                         @endforeach
@@ -425,10 +446,17 @@
 
                                 {{-- Stepper Jumlah Peserta --}}
                                 <div>
-                                    <label for="pax_count"
-                                        class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                                        Jumlah Peserta <span class="text-rose-500">*</span>
-                                    </label>
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <label for="pax_count"
+                                            class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                                            Jumlah Peserta <span class="text-rose-500">*</span>
+                                        </label>
+                                        <span id="private_pax_badge"
+                                            class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            Private Trip · Kelipatan Min. Pax
+                                        </span>
+                                    </div>
+
                                     <div
                                         class="flex items-center bg-slate-50/70 border border-slate-200 rounded-xl p-1 focus-within:bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition">
                                         <button type="button" id="btn-minus-pax"
@@ -443,6 +471,10 @@
                                             +
                                         </button>
                                     </div>
+
+                                    <p id="pax_calculation_info"
+                                        class="hidden mt-2 text-xs text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-xl px-3 py-2 leading-relaxed">
+                                    </p>
                                 </div>
                             </div>
                         </section>
@@ -731,6 +763,11 @@
                                         <span class="text-slate-500">Jumlah Peserta</span>
                                         <span id="summary_pax_count" class="font-bold text-slate-800">1 Orang</span>
                                     </div>
+                                    <div id="summary_private_tier_row"
+                                        class="hidden justify-between items-center text-xs bg-indigo-50/70 px-3 py-2 rounded-xl border border-indigo-100">
+                                        <span class="text-indigo-700 font-semibold">Perhitungan Private Trip</span>
+                                        <span id="summary_private_tier_value" class="font-extrabold text-indigo-800"></span>
+                                    </div>
                                     <div class="flex justify-between items-center">
                                         <span class="text-slate-500">Biaya Admin Pembayaran</span>
                                         <span id="summary_payment_fee" class="font-bold text-slate-800">Gratis</span>
@@ -820,6 +857,8 @@
                 const scheduleWrapper = document.getElementById('schedule_wrapper');
                 const departureDateInput = document.getElementById('departure_date');
                 const paxInput = document.getElementById('pax_count');
+                const privatePaxBadge = document.getElementById('private_pax_badge');
+                const paxCalculationInfo = document.getElementById('pax_calculation_info');
 
                 const feeFlatInput = document.getElementById('payment_fee_flat');
                 const feePercentInput = document.getElementById('payment_fee_percent');
@@ -843,6 +882,8 @@
                     null;
                 const summaryUnitPrice = document.getElementById('summary_unit_price');
                 const summaryPaxCount = document.getElementById('summary_pax_count');
+                const summaryPrivateTierRow = document.getElementById('summary_private_tier_row');
+                const summaryPrivateTierValue = document.getElementById('summary_private_tier_value');
                 const summaryPaymentFee = document.getElementById('summary_payment_fee');
                 const summaryTotal = document.getElementById('summary_total_amount');
 
@@ -1014,6 +1055,39 @@
                     return pax;
                 }
 
+                // Logika harga:
+                // Untuk private, setiap maksimal min_pax peserta dihitung sebagai 1 paket.
+                // Jumlah peserta yang ditagihkan = jumlah paket x min_pax.
+                // Contoh min_pax 5: 1-5 peserta = 1 paket (5x harga/orang),
+                // 6-10 peserta = 2 paket (10x harga/orang), dan seterusnya.
+                function calculatePricing(unitPrice, pax, tripType, minPax) {
+                    const normalizedTripType = String(tripType || '').toLowerCase().trim();
+                    const normalizedMinPax = Math.max(1, parseInt(minPax, 10) || 1);
+                    const isPrivateTrip = normalizedTripType === 'private';
+
+                    if (!isPrivateTrip) {
+                        return {
+                            isPrivateTrip: false,
+                            minPax: normalizedMinPax,
+                            packageCount: 1,
+                            billedPax: pax,
+                            subtotal: unitPrice * pax
+                        };
+                    }
+
+                    const packageCount = Math.max(1, Math.ceil(pax / normalizedMinPax));
+                    const billedPax = packageCount * normalizedMinPax;
+
+                    return {
+                        isPrivateTrip: true,
+                        minPax: normalizedMinPax,
+                        packageCount: packageCount,
+                        billedPax: billedPax,
+                        // Harga per orang dikalikan dengan total pax yang tercakup dalam paket.
+                        subtotal: unitPrice * packageCount * normalizedMinPax
+                    };
+                }
+
                 function getDateOnly(dateValue) {
                     if (!dateValue) return '';
                     const value = String(dateValue).trim();
@@ -1055,7 +1129,6 @@
                     return dateKey(new Date());
                 }
 
-                // Tanggal hari ini dan yang sudah lewat tidak boleh dipilih
                 function isPastOrToday(dateStr) {
                     const normalized = getDateOnly(dateStr);
                     if (!normalized) return true;
@@ -1085,13 +1158,28 @@
                     return Number.isFinite(seats) ? seats : null;
                 }
 
+                // Kuota total diambil dari kolom quota_total pada tabel schedules.
+                function getQuotaTotal(option) {
+                    if (!option || option.dataset.quotaTotal === undefined || option.dataset.quotaTotal === '') {
+                        return null;
+                    }
+
+                    const quota = Number(option.dataset.quotaTotal);
+                    return Number.isFinite(quota) ? Math.max(0, quota) : null;
+                }
+
                 function hasAvailableSeats(option) {
                     if (!option) return false;
                     const dateStr = getDateOnly(option.dataset.date || '');
                     if (!dateStr || isPastOrToday(dateStr)) return false;
 
+                    // Jika available_seats tersedia, gunakan sebagai sisa kuota.
                     const seats = getAvailableSeats(option);
-                    return seats === null || seats > 0;
+                    if (seats !== null) return seats > 0;
+
+                    // Jika tidak ada available_seats, gunakan quota_total sebagai fallback.
+                    const quotaTotal = getQuotaTotal(option);
+                    return quotaTotal === null || quotaTotal > 0;
                 }
 
                 function getPackageScheduleMap() {
@@ -1132,8 +1220,13 @@
                         !isPastOrToday(selectedDate) &&
                         hasAvailableSeats(selectedOption)
                     ) {
+                        const quotaTotal = getQuotaTotal(selectedOption);
                         const seats = getAvailableSeats(selectedOption);
                         let detail = 'Tanggal keberangkatan: ' + formatDepartureDate(selectedDate, true);
+
+                        if (quotaTotal !== null) {
+                            detail += ' · Kuota total ' + quotaTotal + ' peserta';
+                        }
 
                         if (seats !== null) {
                             detail += seats > 0 ?
@@ -1163,6 +1256,9 @@
                     const isExpiredOrToday = isPastOrToday(key);
                     const availableOption = !isExpiredOrToday ? getFirstAvailableSchedule(options) : null;
                     const isAvailable = Boolean(availableOption);
+                    // Tetap tampilkan quota_total meskipun kuota pada tanggal tersebut 0.
+                    const displayOption = availableOption || (options.length ? options[0] : null);
+                    const quotaTotal = getQuotaTotal(displayOption);
                     const selectedOption = getSelectedScheduleOption();
                     const selectedDate = selectedOption && selectedOption.value ?
                         getDateOnly(selectedOption.dataset.date || '') :
@@ -1193,7 +1289,8 @@
                         statusLabel = ', tersedia';
                     }
 
-                    dayButton.setAttribute('aria-label', formatDepartureDate(key, true) + statusLabel);
+                    const quotaAriaLabel = quotaTotal !== null ? ', kuota total ' + quotaTotal + ' peserta' : '';
+                    dayButton.setAttribute('aria-label', formatDepartureDate(key, true) + statusLabel + quotaAriaLabel);
                     dayButton.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
 
                     const number = document.createElement('span');
@@ -1208,11 +1305,10 @@
                         dayButton.appendChild(dot);
 
                         const seats = getAvailableSeats(availableOption);
-                        if (seats !== null) {
-                            dayButton.title = 'Sisa kuota ' + seats + ' peserta';
-                        } else {
-                            dayButton.title = 'Jadwal tersedia';
-                        }
+                        const titleParts = [];
+                        if (quotaTotal !== null) titleParts.push('Kuota total ' + quotaTotal + ' peserta');
+                        if (seats !== null) titleParts.push('Sisa kuota ' + seats + ' peserta');
+                        dayButton.title = titleParts.length ? titleParts.join(' · ') : 'Jadwal tersedia';
 
                         dayButton.addEventListener('click', function() {
                             scheduleSelect.value = availableOption.value;
@@ -1221,7 +1317,18 @@
                     } else if (isExpiredOrToday) {
                         dayButton.title = 'Tanggal sudah lewat atau hari berjalan';
                     } else {
-                        dayButton.title = 'Tidak ada jadwal pada tanggal ini';
+                        dayButton.title = quotaTotal !== null
+                            ? 'Kuota habis (kuota total ' + quotaTotal + ' peserta)'
+                            : 'Tidak ada jadwal pada tanggal ini';
+                    }
+
+                    // Tampilkan jumlah quota_total langsung pada setiap tanggal kalender.
+                    if (quotaTotal !== null) {
+                        const quotaLabel = document.createElement('span');
+                        quotaLabel.className = 'text-[8px] sm:text-[9px] font-semibold leading-none ' +
+                            (isSelected ? 'text-blue-100' : (isAvailable ? 'text-blue-600' : 'text-slate-400'));
+                        quotaLabel.textContent = 'Kuota ' + quotaTotal;
+                        dayButton.appendChild(quotaLabel);
                     }
 
                     return dayButton;
@@ -1332,11 +1439,15 @@
                     const unitPrice = packageOption ?
                         Math.max(0, Number(packageOption.dataset.price) || 0) :
                         0;
+                    const tripType = packageOption ? (packageOption.dataset.tripType || '') : '';
+                    const minPax = packageOption ? (packageOption.dataset.minPax || 1) : 1;
                     const packageTitle = packageOption && packageOption.dataset.title ?
                         packageOption.dataset.title :
                         'Paket Wisata';
                     const pax = getPaxCount();
-                    const subtotal = isCustomTrip ? 0 : unitPrice * pax;
+
+                    const pricing = calculatePricing(unitPrice, pax, tripType, minPax);
+                    const subtotal = isCustomTrip ? 0 : pricing.subtotal;
                     const feeDetail = getSelectedPaymentFeeDetail(subtotal);
                     const paymentFee = isCustomTrip ? 0 : feeDetail.totalFee;
                     const grandTotal = isCustomTrip ? 0 : subtotal + paymentFee;
@@ -1347,8 +1458,33 @@
                     subtotalInput.value = String(subtotal);
                     totalAmountInput.value = String(grandTotal);
 
+                    if (!isCustomTrip && pricing.isPrivateTrip) {
+                        if (privatePaxBadge) {
+                            privatePaxBadge.textContent = 'Private Trip · Kelipatan ' + pricing.minPax + ' Peserta';
+                            privatePaxBadge.classList.remove('hidden');
+                        }
+                        if (paxCalculationInfo) {
+                            paxCalculationInfo.innerHTML =
+                                'Maksimal <strong>' + pricing.minPax + ' peserta</strong> dihitung sebagai <strong>1 paket</strong>. ' +
+                                '<strong>' + pax + ' peserta</strong> dikenakan <strong>' + pricing.packageCount +
+                                ' paket</strong> (' + pricing.packageCount + ' × ' + pricing.minPax + ' = <strong>' +
+                                pricing.billedPax + ' pax yang dihitung</strong>).';
+                            paxCalculationInfo.classList.remove('hidden');
+                        }
+                    } else {
+                        if (privatePaxBadge) {
+                            privatePaxBadge.classList.add('hidden');
+                        }
+                        if (paxCalculationInfo) {
+                            paxCalculationInfo.classList.add('hidden');
+                            paxCalculationInfo.textContent = '';
+                        }
+                    }
+
                     summaryTitle.textContent = packageTitle;
-                    summaryPaxCount.textContent = pax + ' Orang';
+                    summaryPaxCount.textContent = pricing.isPrivateTrip && !isCustomTrip
+                        ? pax + ' Orang (' + pricing.packageCount + ' Paket)'
+                        : pax + ' Orang';
 
                     if (isCustomTrip) {
                         priceBreakdownBox.classList.add('hidden');
@@ -1356,6 +1492,10 @@
                         customTripNotice.classList.remove('hidden');
                         if (customTripPaymentNote) {
                             customTripPaymentNote.classList.remove('hidden');
+                        }
+                        if (summaryPrivateTierRow) {
+                            summaryPrivateTierRow.classList.add('hidden');
+                            summaryPrivateTierRow.classList.remove('flex');
                         }
                     } else {
                         priceBreakdownBox.classList.remove('hidden');
@@ -1366,6 +1506,19 @@
                         }
 
                         summaryUnitPrice.textContent = formatRupiah(unitPrice);
+
+                        if (summaryPrivateTierRow && summaryPrivateTierValue) {
+                            if (pricing.isPrivateTrip) {
+                                summaryPrivateTierRow.classList.remove('hidden');
+                                summaryPrivateTierRow.classList.add('flex');
+                                summaryPrivateTierValue.textContent =
+                                    pricing.packageCount + ' Paket (' + pricing.billedPax + ' Pax)';
+                            } else {
+                                summaryPrivateTierRow.classList.add('hidden');
+                                summaryPrivateTierRow.classList.remove('flex');
+                            }
+                        }
+
                         summaryPaymentFee.textContent = paymentFee > 0 ? formatRupiah(paymentFee) : 'Gratis';
                         summaryTotal.textContent = formatRupiah(grandTotal);
                     }

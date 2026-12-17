@@ -193,12 +193,18 @@ class TripayController extends Controller
                             'verified_at' => Carbon::now()
                         ]);
 
+                        $datas['transaction']['v3Booking']['schedule']->update([
+                            'quota_total' => $datas['transaction']['v3Booking']['schedule']['quota_total'] - $datas['transaction']['v3Booking']['pax_count'],
+                            'quota_booked' => $datas['transaction']['v3Booking']['schedule']['quota_booked'] + $datas['transaction']['v3Booking']['pax_count'],
+                        ]);
+
                         $notifWa = [
                             'toNumber'          => $datas['transaction']['v3Booking']['customer_phone'],
                             'kodeBooking'       => $datas['transaction']['v3Booking']['booking_code'],
                             'namaPaket'         => $datas['transaction']['v3Booking']['tourPackage']['title'],
                             'tanggalTrip'       => $datas['transaction']['v3Booking']['departure_date']->isoFormat('dddd, D MMMM Y'),
                             'jumlahPeserta'     => $datas['transaction']['v3Booking']['pax_count'],
+                            'notes'             => $datas['transaction']['v3Booking']['special_notes'],
                             'totalTagihan'      => $datas['transaction']['v3Booking']['total_amount'],
                             'jumlahDibayar'     => $datas['transaction']['v3Booking']['paid_amount'],
                             'statusPembayaran'  => 'PAID',
