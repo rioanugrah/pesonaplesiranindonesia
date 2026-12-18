@@ -78,6 +78,39 @@
         </div>
     </div>
 
+    <div class="sidebar-section-label">User Manajemen</div>
+
+    <a href="{{ route('admin.users.index') }}" class="nav-item {{ request()->routeIs('admin.users.index') ? 'bg-brand-600' : null}}">
+        <svg class="flex-shrink-0 {{ request()->routeIs('admin.users.index') ? 'text-brand-500' : null }}" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+        </svg>
+        <span class="flex-1 {{ request()->routeIs('admin.users.index') ? 'text-brand-500' : null }}">Users</span>
+    </a>
+    <a href="#" class="nav-item">
+        <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+        </svg>
+        <span class="flex-1">Roles</span>
+    </a>
+    <a href="#" class="nav-item">
+        <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+        </svg>
+        <span class="flex-1">Permissions</span>
+    </a>
+
     {{-- <a href="{{ route('b.trip') }}" class="nav-item {{ request()->routeIs('b.trip') ? 'bg-brand-600' : null}}">
         <svg class="flex-shrink-0 {{ request()->routeIs('b.trip') ? 'text-brand-500' : null }}" width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

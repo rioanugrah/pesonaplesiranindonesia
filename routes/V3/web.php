@@ -68,6 +68,9 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
             'tour-packages/{tourPackage}/status',
             [App\Http\Controllers\V3\Admin\TourPackageController::class, 'updateStatus']
         )->name('tour-packages.update-status')->middleware('verified');
+
+        Route::resource('users', App\Http\Controllers\V3\Admin\UserController::class)->middleware('verified');
+
     });
 
     Route::prefix('b')

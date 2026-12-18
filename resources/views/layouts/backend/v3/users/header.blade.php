@@ -19,7 +19,7 @@
         </button>
 
         <!-- Notifications -->
-        <div class="relative" id="notification-dropdown-wrapper">
+        {{-- <div class="relative" id="notification-dropdown-wrapper">
             <button id="notification-btn" class="p-2 rounded-lg hover:bg-[var(--background)] transition-colors relative" style="color:var(--muted);border:none;background:none;cursor:pointer;" aria-label="Notifications">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span class="absolute top-1 right-1 w-2 h-2 rounded-full" style="background:#EF4444;"></span>
@@ -85,7 +85,7 @@
                 <a href="#" style="font-size:13px;color:var(--primary);font-weight:500;text-decoration:none;">View all notifications</a>
             </div>
             </div>
-        </div>
+        </div> --}}
 
         <!-- User Menu -->
         <div class="relative" id="user-dropdown-wrapper">

@@ -282,11 +282,21 @@ class TripayController extends Controller
                             'payment_status' => 'cancelled',
                             'booking_status' => 'cancelled'
                         ]);
+
+                        // $datas['transaction']['v3Booking']['schedule']->update([
+                        //     'quota_total' => $datas['transaction']['v3Booking']['schedule']['quota_total'] + $datas['transaction']['v3Booking']['pax_count'],
+                        //     'quota_booked' => $datas['transaction']['v3Booking']['schedule']['quota_booked'] - $datas['transaction']['v3Booking']['pax_count'],
+                        // ]);
                     }else{
                         $datas['transaction']->update([
                             // 'transaction_reference' => $data->reference,
                             'status' => 'Failed'
                         ]);
+
+                        // $datas['transaction']['v3Booking']['schedule']->update([
+                        //     'quota_total' => $datas['transaction']['v3Booking']['schedule']['quota_total'] + $datas['transaction']['v3Booking']['pax_count'],
+                        //     'quota_booked' => $datas['transaction']['v3Booking']['schedule']['quota_booked'] - $datas['transaction']['v3Booking']['pax_count'],
+                        // ]);
     
                         $datas['transaction']['booking']->update([
                             'status' => 'Cancelled'
