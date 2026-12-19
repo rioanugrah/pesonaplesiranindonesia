@@ -21,6 +21,7 @@ class DashboardController extends Controller
         $this->destination = $destination;
         $this->tourPackage = $tourPackage;
     }
+    
     public function index(Request $request)
     {
         // Filter paket wisata

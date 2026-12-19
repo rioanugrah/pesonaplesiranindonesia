@@ -51,12 +51,12 @@ class RegisterController extends Controller
     {
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'email' => ['required', 'string', 'regex:/^[a-zA-Z0-9._%+-]+@gmail\.com$/', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ],[
             'name.required' => 'Nama Wajib Diisi',
             'email.required' => 'Email Wajib Diisi',
-            'email.email' => 'Email hanya menggunakan @',
+            'email.regex' => 'Email hanya menggunakan @gmail.com',
             'email.max' => 'Email maksimal 255 karakter',
             'email.unique' => 'Email sudah ada',
             'password.required' => 'Password Wajib diisi',
