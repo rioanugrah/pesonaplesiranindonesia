@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard &mdash; Invenza Inventory Management</title>
-    <meta name="description" content="Invenza dashboard with real-time sales, inventory, and purchase overview.">
+    <meta name="description" content="@yield('description')">
     {{-- <link rel="stylesheet" href="assets/css/app.css"> --}}
     <link rel="stylesheet" href="{{ asset('backend/v3/assets/css/app.css') }}">
     {{-- <link rel="stylesheet" href="assets/css/tailwind.css"> --}}
