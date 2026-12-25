@@ -43,7 +43,7 @@
             </div>
 
             {{-- GRID CARD --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
                 @forelse ($packages as $package)
                     @php
                         $status = $statusMap[$package->status] ?? [

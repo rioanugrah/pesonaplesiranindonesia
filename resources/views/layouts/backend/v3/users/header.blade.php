@@ -2,15 +2,6 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
 
-        <!-- Global Search -->
-        <div class="flex-1 max-w-md relative search-box" id="global-search-box">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="global-search-input" type="text" placeholder="Search products, customers, invoices..."
-            class="form-input" style="height:40px;font-size:13px;background:var(--background);"
-            autocomplete="off">
-        <div id="global-search-dropdown" class="global-search-dropdown" style="display:none;"></div>
-        </div>
-
         <div class="flex items-center gap-2 ml-auto">
         <!-- Dark Mode Toggle -->
         <button id="dark-mode-btn" class="p-2 rounded-lg hover:bg-[var(--background)] transition-colors" style="color:var(--muted);border:none;background:none;cursor:pointer;" aria-label="Toggle dark mode">
@@ -19,7 +10,7 @@
         </button>
 
         <!-- Notifications -->
-        {{-- <div class="relative" id="notification-dropdown-wrapper">
+        <div class="relative" id="notification-dropdown-wrapper">
             <button id="notification-btn" class="p-2 rounded-lg hover:bg-[var(--background)] transition-colors relative" style="color:var(--muted);border:none;background:none;cursor:pointer;" aria-label="Notifications">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span class="absolute top-1 right-1 w-2 h-2 rounded-full" style="background:#EF4444;"></span>
@@ -85,7 +76,7 @@
                 <a href="#" style="font-size:13px;color:var(--primary);font-weight:500;text-decoration:none;">View all notifications</a>
             </div>
             </div>
-        </div> --}}
+        </div>
 
         <!-- User Menu -->
         <div class="relative" id="user-dropdown-wrapper">

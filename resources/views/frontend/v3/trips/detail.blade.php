@@ -1,104 +1,100 @@
 @extends('layouts.frontend.v3.app')
+
 @section('title')
-    
+    {{ $trip->title }} ({{ $trip->code }}) — Pesona Plesiran Indonesia
 @endsection
+
 @section('content')
+    @php
+        $includes = $trip->facilities->where('type', 'include');
+        $excludes = $trip->facilities->where('type', 'exclude');
+        $itinerariesByDay = $trip->itineraries->groupBy('day_number');
+
+        $tripThumb = $trip->cover_image_url
+            ?? 'https://placehold.co/1200x800/065f46/ffffff?text=' . urlencode($trip->title);
+
+        $tripTypeLabels = [
+            'open'      => 'Open Trip',
+            'private'   => 'Private Trip',
+            'honeymoon' => 'Honeymoon',
+            'corporate' => 'Corporate / Gathering',
+        ];
+        $tripTypeLabel = $tripTypeLabels[$trip->trip_type] ?? ucfirst($trip->trip_type);
+        $hasDiscount = (float) $trip->original_price > (float) $trip->price;
+    @endphp
+
     <!-- Breadcrumb & Trip Header -->
     <section id="detail-paket" class="pt-6 pb-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Breadcrumb -->
         <nav class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-5">
-            <a href="#" class="hover:text-brand-600 transition">Beranda</a>
+            <a href="{{ url('/') }}" class="hover:text-brand-600 transition">Beranda</a>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
-            <a href="#" class="hover:text-brand-600 transition">Harga Paket Liburan</a>
+            <a href="{{ url('/paket-wisata') }}" class="hover:text-brand-600 transition">Harga Paket Liburan</a>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
-            <span class="font-semibold text-brand-600">{{ $trip->trip_code }}</span>
+            <span class="font-semibold text-brand-600">{{ $trip->code }}</span>
         </nav>
 
-        <!-- Title & Meta Info -->
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
             <div>
                 <div class="flex flex-wrap items-center gap-2 mb-3">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-600 text-white">{{ $trip->trip_category == 'O' ? 'Open Trip' : 'Private Trip' }}</span>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Kode: {{ $trip->trip_code }}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-600 text-white">{{ $tripTypeLabel }}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Kode: {{ $trip->code }}</span>
+                    @if($trip->badge_label)
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">{{ $trip->badge_label }}</span>
+                    @endif
                     <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-200/70 text-slate-700 flex items-center gap-1">
-                        <i data-lucide="star" class="w-3.5 h-3.5 text-accent-500 fill-current"></i> 4.9 (120+ Ulasan)
+                        <i data-lucide="star" class="w-3.5 h-3.5 text-accent-500 fill-current"></i>
+                        {{ number_format((float) $trip->rating_avg, 1) }} ({{ $trip->review_count }} Ulasan)
                     </span>
                 </div>
                 <h1 class="font-heading font-extrabold text-2xl sm:text-4xl text-slate-900 leading-tight">
-                    {{ $trip->trip_name }}
+                    {{ $trip->title }}
                 </h1>
+                @if($trip->subtitle)
+                    <p class="text-slate-600 text-sm sm:text-base mt-2">{{ $trip->subtitle }}</p>
+                @endif
                 <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-500 mt-3">
-                    
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-brand-600"></i>
+                        {{ $trip->destination->name ?? 'Indonesia' }}{{ optional($trip->destination)->region ? ', ' . $trip->destination->region : '' }}
+                    </span>
                     <span class="flex items-center gap-1.5">
                         <i data-lucide="clock" class="w-4 h-4 text-brand-600"></i>
-                        Durasi: {{ $trip->trip_duration }}
+                        Durasi: {{ $trip->duration_text }}
                     </span>
                     <span class="flex items-center gap-1.5">
                         <i data-lucide="users" class="w-4 h-4 text-brand-600"></i>
-                        Kuota: Max {{ $trip->trip_maxGuest }} Orang
+                        Kuota: Max {{ $trip->max_quota }} Pax (Min. {{ $trip->min_pax }})
                     </span>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5">
-                <button onclick="shareTrip()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-brand-500 text-xs font-bold text-slate-700 flex items-center gap-2 transition">
+                <button type="button" onclick="shareTrip()"
+                    class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-brand-500 text-xs font-bold text-slate-700 flex items-center gap-2 transition">
                     <i data-lucide="share-2" class="w-4 h-4 text-brand-600"></i>
                     <span>Salin Link</span>
                 </button>
-                <a href="https://wa.me/6285867224494?text=Halo%20Pesona%20Plesiran%20Indonesia,%20saya%20mau%20tanya%20paket%20TRIP54065%20(Open%20Trip%20Bromo%20MP%20Malang)" target="_blank" class="px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold flex items-center gap-2 transition">
+                <a href="https://wa.me/6285867224494?text={{ urlencode('Halo Pesona Plesiran Indonesia, saya mau tanya paket ' . $trip->code . ' (' . $trip->title . ')') }}"
+                    target="_blank"
+                    class="px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold flex items-center gap-2 transition">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                     <span>Tanya Admin</span>
                 </a>
             </div>
         </div>
 
-        <!-- Bento Photo Gallery -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 rounded-3xl overflow-hidden">
-            <!-- Main Large Image -->
-            <div class="md:col-span-7 relative h-72 sm:h-96 lg:h-[430px] overflow-hidden group cursor-pointer" onclick="openLightbox(0)">
-                <img id="gallery-main" src="https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1200&q=80"
-                     onerror="this.src='https://placehold.co/1200x800/065f46/ffffff?text=Sunrise+Gunung+Bromo'"
-                     alt="Bromo Sunrise Viewpoint"
-                     class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
-                <div class="absolute bottom-4 left-4 text-white">
-                    <span class="text-xs font-semibold bg-black/50 backdrop-blur-md px-3 py-1 rounded-full">Golden Sunrise Penanjakan / Kingkong Hill</span>
-                </div>
-            </div>
-
-            <!-- Secondary 2x2 Grid -->
-            <div class="md:col-span-5 grid grid-cols-2 gap-3 sm:gap-4 h-72 sm:h-96 lg:h-[430px]">
-                <div class="relative overflow-hidden group cursor-pointer" onclick="openLightbox(1)">
-                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80"
-                         onerror="this.src='https://placehold.co/700x500/047857/ffffff?text=Kawah+Bromo'"
-                         alt="Kawah Bromo"
-                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <span class="absolute bottom-2.5 left-2.5 text-[11px] font-semibold text-white bg-black/50 backdrop-blur-sm px-2.5 py-0.5 rounded-lg">Kawah Bromo</span>
-                </div>
-                <div class="relative overflow-hidden group cursor-pointer" onclick="openLightbox(2)">
-                    <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=700&q=80"
-                         onerror="this.src='https://placehold.co/700x500/0f766e/ffffff?text=Pasir+Berbisik'"
-                         alt="Pasir Berbisik"
-                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <span class="absolute bottom-2.5 left-2.5 text-[11px] font-semibold text-white bg-black/50 backdrop-blur-sm px-2.5 py-0.5 rounded-lg">Pasir Berbisik</span>
-                </div>
-                <div class="relative overflow-hidden group cursor-pointer" onclick="openLightbox(3)">
-                    <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=700&q=80"
-                         onerror="this.src='https://placehold.co/700x500/115e59/ffffff?text=Bukit+Teletubbies'"
-                         alt="Savana Bukit Teletubbies"
-                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <span class="absolute bottom-2.5 left-2.5 text-[11px] font-semibold text-white bg-black/50 backdrop-blur-sm px-2.5 py-0.5 rounded-lg">Bukit Teletubbies</span>
-                </div>
-                <div class="relative overflow-hidden group cursor-pointer" onclick="openLightbox(0)">
-                    <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=700&q=80"
-                         onerror="this.src='https://placehold.co/700x500/064e3b/ffffff?text=Jeep+4x4+Adventure'"
-                         alt="Jeep 4x4 Bromo"
-                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    <div class="absolute inset-0 bg-slate-950/55 flex flex-col items-center justify-center text-white p-2 text-center">
-                        <i data-lucide="images" class="w-6 h-6 mb-1 text-accent-400"></i>
-                        <span class="text-xs font-bold">Lihat Semua Foto</span>
-                    </div>
-                </div>
+        <!-- Cover Image -->
+        <div class="rounded-3xl overflow-hidden relative h-72 sm:h-96 lg:h-[450px] group cursor-pointer"
+            onclick="openLightbox('{{ $tripThumb }}', '{{ addslashes($trip->title) }}')">
+            <img id="gallery-main" src="{{ $tripThumb }}"
+                onerror="this.src='https://placehold.co/1200x800/065f46/ffffff?text={{ urlencode($trip->title) }}'"
+                alt="{{ $trip->title }}"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+            <div class="absolute bottom-4 left-4 text-white">
+                <span class="text-xs font-semibold bg-black/50 backdrop-blur-md px-3 py-1 rounded-full">
+                    {{ $trip->schedule_note ?? $trip->title }}
+                </span>
             </div>
         </div>
     </section>
@@ -118,7 +114,7 @@
                         </div>
                         <div>
                             <p class="text-[11px] text-slate-400">Transportasi</p>
-                            <p class="text-xs font-bold text-slate-800">Jeep 4x4 Bromo</p>
+                            <p class="text-xs font-bold text-slate-800">{{ $trip->transport_info ?? 'Armada Nyaman' }}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
@@ -127,16 +123,25 @@
                         </div>
                         <div>
                             <p class="text-[11px] text-slate-400">Meeting Point</p>
-                            <p class="text-xs font-bold text-slate-800">{{ $trip->trip_meeting_poin }}</p>
+                            <p class="text-xs font-bold text-slate-800">{{ $trip->meeting_point }}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="camera" class="w-5 h-5"></i>
+                            <i data-lucide="calendar" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <p class="text-[11px] text-slate-400">Dokumentasi</p>
-                            <p class="text-xs font-bold text-slate-800">Driver / Guide</p>
+                            <p class="text-[11px] text-slate-400">Durasi</p>
+                            <p class="text-xs font-bold text-slate-800">{{ $trip->duration_days }} Hari</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-slate-400">Minimal Pax</p>
+                            <p class="text-xs font-bold text-slate-800">{{ $trip->min_pax }} Orang</p>
                         </div>
                     </div>
                 </div>
@@ -144,100 +149,81 @@
                 <!-- Interactive Navigation Tabs -->
                 <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                     <div class="flex overflow-x-auto border-b border-slate-100 px-4 sm:px-6 gap-6">
-                        <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn py-4 text-sm font-bold text-brand-600 border-b-2 border-brand-600 whitespace-nowrap">
-                            Deskripsi & Destinasi
+                        <button type="button" onclick="switchTab('overview')" id="tab-btn-overview"
+                            class="tab-btn py-4 text-sm font-bold text-brand-600 border-b-2 border-brand-600 whitespace-nowrap">
+                            Highlights & Destinasi
                         </button>
-                        <button onclick="switchTab('itinerary')" id="tab-btn-itinerary" class="tab-btn py-4 text-sm font-medium text-slate-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap">
+                        <button type="button" onclick="switchTab('itinerary')" id="tab-btn-itinerary"
+                            class="tab-btn py-4 text-sm font-medium text-slate-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap">
                             Itinerary Perjalanan
                         </button>
-                        <button onclick="switchTab('facilities')" id="tab-btn-facilities" class="tab-btn py-4 text-sm font-medium text-slate-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap">
+                        <button type="button" onclick="switchTab('facilities')" id="tab-btn-facilities"
+                            class="tab-btn py-4 text-sm font-medium text-slate-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap">
                             Include & Exclude
                         </button>
-                        <button onclick="switchTab('terms')" id="tab-btn-terms" class="tab-btn py-4 text-sm font-medium text-slate-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap">
+                        <button type="button" onclick="switchTab('terms')" id="tab-btn-terms"
+                            class="tab-btn py-4 text-sm font-medium text-slate-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap">
                             Syarat & Ketentuan
                         </button>
                     </div>
 
                     <div class="p-6 sm:p-8">
-                        <!-- TAB 1: Overview & Destinasi -->
+                        <!-- TAB 1: Overview & Highlights -->
                         <div id="tab-overview" class="tab-panel space-y-6">
                             <div>
-                                <h2 class="font-heading font-bold text-xl text-slate-900 mb-3">Tentang Paket Ini</h2>
-                                {{-- <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                                    Nikmati pengalaman wisata matahari terbit terbaik di Jawa Timur melalui paket <strong>Open Trip Bromo - Meeting Point Malang (TRIP54065)</strong>. Perjalanan dimulai tengah malam dari area Kota Malang dengan armada Jeep 4x4 tangguh menuju kawasan Taman Nasional Bromo Tengger Semeru.
+                                <h2 class="font-heading font-bold text-xl text-slate-900 mb-3">Tentang Destinasi</h2>
+                                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                                    {{ $trip->destination->description ?? $trip->subtitle ?? 'Nikmati pengalaman liburan terbaik melalui paket ' . $trip->title . ' (' . $trip->code . ') bersama Pesona Plesiran Indonesia.' }}
                                 </p>
-                                <p class="text-slate-600 text-sm sm:text-base leading-relaxed mt-3">
-                                    Cocok untuk solo traveler, pasangan, maupun rombongan kecil yang ingin menikmati keindahan Bromo dengan harga hemat, jadwal terorganisir, serta didampingi driver/pemandu yang ramah dan berpengalaman.
-                                </p> --}}
-                                {!! $trip->trip_description !!}
                             </div>
 
-                            <!-- Destinasi yang Dikunjungi -->
-                            <div class="pt-2">
-                                <h3 class="font-heading font-bold text-base text-slate-900 mb-4 flex items-center gap-2">
-                                    <i data-lucide="compass" class="w-5 h-5 text-brand-600"></i>
-                                    <span>Destinasi Wisata yang Dikunjungi (6 Spot)</span>
-                                </h3>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
-                                        <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
-                                        <div>
-                                            <p class="font-bold text-sm text-slate-900">Sunrise Point (Penanjakan / Kingkong Hill)</p>
-                                            <p class="text-xs text-slate-500 mt-0.5">Menyaksikan momen Golden Sunrise dengan latar Gunung Bromo, Batok, dan Semeru.</p>
-                                        </div>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
-                                        <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
-                                        <div>
-                                            <p class="font-bold text-sm text-slate-900">Widodaren Hill</p>
-                                            <p class="text-xs text-slate-500 mt-0.5">Spot foto ikonik di atas kap Jeep dengan latar tebing kaldera Widodaren yang megah.</p>
-                                        </div>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
-                                        <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
-                                        <div>
-                                            <p class="font-bold text-sm text-slate-900">Kawah Bromo & Pura Luhur Poten</p>
-                                            <p class="text-xs text-slate-500 mt-0.5">Mendaki anak tangga menuju bibir kawah aktif Bromo dan melihat pura suku Tengger.</p>
-                                        </div>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
-                                        <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">4</span>
-                                        <div>
-                                            <p class="font-bold text-sm text-slate-900">Pasir Berbisik</p>
-                                            <p class="text-xs text-slate-500 mt-0.5">Hamparan lautan pasir vulkanik luas yang eksotis untuk berfoto.</p>
-                                        </div>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3 sm:col-span-2">
-                                        <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">5</span>
-                                        <div>
-                                            <p class="font-bold text-sm text-slate-900">Padang Savana & Bukit Teletubbies</p>
-                                            <p class="text-xs text-slate-500 mt-0.5">Perbukitan hijau yang asri dan menyegarkan mata di sisi selatan kaldera Bromo.</p>
-                                        </div>
+                            @if ($trip->highlights->isNotEmpty())
+                                <div class="pt-2">
+                                    <h3 class="font-heading font-bold text-base text-slate-900 mb-4 flex items-center gap-2">
+                                        <i data-lucide="compass" class="w-5 h-5 text-brand-600"></i>
+                                        <span>Destinasi Wisata Unggulan ({{ $trip->highlights->count() }} Spot)</span>
+                                    </h3>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        @foreach ($trip->highlights as $highlight)
+                                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+                                                <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                                                    {{ $loop->iteration }}
+                                                </span>
+                                                <p class="font-bold text-sm text-slate-900">{{ $highlight->spot_name }}</p>
+                                            </div>
+                                        @endforeach
                                     </div>
                                 </div>
-                            </div>
+                            @endif
                         </div>
 
                         <!-- TAB 2: Itinerary -->
                         <div id="tab-itinerary" class="tab-panel hidden space-y-6">
                             <div class="flex items-center justify-between">
                                 <h2 class="font-heading font-bold text-xl text-slate-900">Rundown / Itinerary Perjalanan</h2>
-                                <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-3 py-1 rounded-full">WIB (Waktu Indonesia Barat)</span>
+                                <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-3 py-1 rounded-full">WIB</span>
                             </div>
 
-                            <div class="relative pl-6 border-l-2 border-brand-200 space-y-6">
-                                @foreach (json_decode($trip->trip_tour_plan) as $tour_plan)
-                                @php
-                                    $explodeTour = explode(':',$tour_plan->tour_plan);
-                                    // dd($tour_plan->tour_plan);
-                                @endphp
-                                <div class="relative">
-                                    <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-brand-600 ring-4 ring-brand-50"></span>
-                                    <span class="text-xs font-bold text-brand-600">{{ $explodeTour[0] }} WIB</span>
-                                    <h4 class="font-bold text-sm text-slate-900 mt-0.5">{{ $explodeTour[1] }}</h4>
+                            @forelse ($itinerariesByDay as $dayNumber => $items)
+                                <div class="space-y-4">
+                                    @if ($itinerariesByDay->count() > 1)
+                                        <h3 class="font-heading font-bold text-sm text-brand-700 bg-brand-50 inline-block px-3 py-1 rounded-lg">
+                                            Hari ke-{{ $dayNumber }}
+                                        </h3>
+                                    @endif
+                                    <div class="relative pl-6 border-l-2 border-brand-200 space-y-6">
+                                        @foreach ($items as $it)
+                                            <div class="relative">
+                                                <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full {{ $loop->last ? 'bg-slate-400 ring-slate-100' : 'bg-brand-600 ring-brand-50' }} ring-4"></span>
+                                                <span class="text-xs font-bold text-brand-600">{{ $it->time_label }}</span>
+                                                <p class="text-sm text-slate-700 mt-1 leading-relaxed">{{ $it->activity_description }}</p>
+                                            </div>
+                                        @endforeach
+                                    </div>
                                 </div>
-                                @endforeach
-                            </div>
+                            @empty
+                                <p class="text-sm text-slate-500">Itinerary perjalanan akan dikonfirmasi bersama admin sesuai jadwal keberangkatan Anda.</p>
+                            @endforelse
                         </div>
 
                         <!-- TAB 3: Include & Exclude -->
@@ -251,9 +237,14 @@
                                         <span>Sudah Termasuk (Include)</span>
                                     </h3>
                                     <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
-                                        @foreach (json_decode($trip->trip_include) as $trip_include)
-                                        <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i> {{ $trip_include->title }}</li>
-                                        @endforeach
+                                        @forelse($includes as $inc)
+                                            <li class="flex items-start gap-2">
+                                                <i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+                                                <span>{{ $inc->description }}</span>
+                                            </li>
+                                        @empty
+                                            <li class="text-slate-500">Hubungi admin untuk detail fasilitas include.</li>
+                                        @endforelse
                                     </ul>
                                 </div>
 
@@ -264,9 +255,14 @@
                                         <span>Belum Termasuk (Exclude)</span>
                                     </h3>
                                     <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
-                                        @foreach (json_decode($trip->trip_exclude) as $trip_exclude)
-                                        <li class="flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i> {{ $trip_exclude->title }}</li>
-                                        @endforeach
+                                        @forelse($excludes as $exc)
+                                            <li class="flex items-start gap-2">
+                                                <i data-lucide="x" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
+                                                <span>{{ $exc->description }}</span>
+                                            </li>
+                                        @empty
+                                            <li class="text-slate-500">Hubungi admin untuk detail fasilitas exclude.</li>
+                                        @endforelse
                                     </ul>
                                 </div>
                             </div>
@@ -276,11 +272,10 @@
                         <div id="tab-terms" class="tab-panel hidden space-y-4">
                             <h2 class="font-heading font-bold text-xl text-slate-900">Syarat & Ketentuan</h2>
                             <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 list-disc pl-5 leading-relaxed">
-                                <li>Harga <strong>{{ 'IDR '.number_format($trip->trip_price,2,',','.') }} / orang</strong> berlaku untuk wisatawan domestik (WNI) dengan keberangkatan Open Trip gabungan.</li>
+                                <li>Harga <strong>Rp {{ number_format((float) $trip->price, 0, ',', '.') }} {{ $trip->price_unit }}</strong> berlaku untuk minimal pemesanan <strong>{{ $trip->min_pax }} pax</strong>.</li>
                                 <li>Pemesanan dianggap terkonfirmasi setelah melakukan pembayaran DP (Down Payment) minimal 50% dari total biaya.</li>
                                 <li>Pelunasan dilakukan maksimal H-1 sebelum keberangkatan atau saat penjemputan.</li>
                                 <li>Jadwal itinerary bersifat fleksibel dan dapat berubah menyesuaikan kondisi cuaca dan lalu lintas di lapangan.</li>
-                                <li>Peserta disarankan membawa jaket tebal, sarung tangan, masker, dan sepatu yang nyaman karena suhu Bromo berkisar 5°C – 12°C.</li>
                             </ul>
                         </div>
                     </div>
@@ -293,10 +288,17 @@
                     <!-- Price Header -->
                     <div class="flex items-baseline justify-between pb-4 border-b border-slate-100">
                         <div>
-                            <span class="text-xs text-slate-400 block">Harga Paket Open Trip</span>
+                            <span class="text-xs text-slate-400 block">Harga Paket {{ $tripTypeLabel }}</span>
+                            @if($hasDiscount)
+                                <span class="text-xs text-slate-400 line-through">
+                                    Rp {{ number_format((float) $trip->original_price, 0, ',', '.') }}
+                                </span>
+                            @endif
                             <div class="flex items-baseline gap-1 mt-0.5">
-                                <span class="font-heading font-extrabold text-2xl sm:text-3xl text-brand-600">{{ 'IDR '.number_format($trip->trip_price,2,',','.') }}</span>
-                                <span class="text-xs text-slate-500 font-medium">/ pax</span>
+                                <span class="font-heading font-extrabold text-2xl sm:text-3xl text-brand-600">
+                                    Rp {{ number_format((float) $trip->price, 0, ',', '.') }}
+                                </span>
+                                <span class="text-xs text-slate-500 font-medium">{{ $trip->price_unit }}</span>
                             </div>
                         </div>
                         <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-bold">
@@ -306,38 +308,92 @@
 
                     <!-- Interactive Booking Form -->
                     <form onsubmit="handleDirectBooking(event)" class="mt-5 space-y-4">
+                        <!-- Interactive Calendar Booking -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Keberangkatan</label>
-                            <input type="date" id="trip-date" value="2026-11-15" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <label class="block text-xs font-bold text-slate-700 mb-2">
+                                Pilih Jadwal Keberangkatan
+                            </label>
+
+                            <!-- Hidden inputs untuk form / WA -->
+                            <input type="hidden" id="trip-date" name="departure_date" required>
+                            <input type="hidden" id="schedule-id" name="v3_package_schedule_id">
+
+                            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+                                <!-- Calendar Header -->
+                                <div class="flex items-center justify-between mb-3">
+                                    <button type="button" onclick="changeMonth(-1)"
+                                        class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
+                                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                    </button>
+                                    <span id="cal-month-label" class="font-heading font-bold text-sm text-slate-800"></span>
+                                    <button type="button" onclick="changeMonth(1)"
+                                        class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
+                                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Day Names -->
+                                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase mb-1.5">
+                                    <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+                                </div>
+
+                                <!-- Calendar Days Grid -->
+                                <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+
+                                <!-- Legend -->
+                                <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex items-center gap-1">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-brand-100 border border-brand-500 inline-block"></span>
+                                            Tersedia
+                                        </span>
+                                        <span class="flex items-center gap-1">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-brand-600 inline-block"></span>
+                                            Dipilih
+                                        </span>
+                                    </div>
+                                    <span id="cal-selected-info" class="font-semibold text-brand-700">Belum ada tanggal dipilih</span>
+                                </div>
+                            </div>
+
+                            <p id="cal-error-msg" class="hidden text-[11px] text-rose-600 font-semibold mt-1.5">
+                                Silakan pilih tanggal keberangkatan pada kalender terlebih dahulu.
+                            </p>
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">Jumlah Peserta (Pax)</label>
                             <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
-                                <span class="text-xs text-slate-500">Dewasa / Umum</span>
+                                <span class="text-xs text-slate-500">Min. {{ $trip->min_pax }} pax</span>
                                 <div class="flex items-center gap-3">
-                                    <button type="button" onclick="changePax(-1)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold text-slate-700">−</button>
-                                    <span id="pax-display" class="w-6 text-center font-bold text-sm text-slate-900">1</span>
-                                    <button type="button" onclick="changePax(1)" class="w-8 h-8 rounded-lg bg-brand-600 hover:bg-brand-700 font-bold text-white">+</button>
+                                    <button type="button" onclick="changePax(-1)"
+                                        class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold text-slate-700">−</button>
+                                    <span id="pax-display" class="w-6 text-center font-bold text-sm text-slate-900">{{ $trip->min_pax }}</span>
+                                    <button type="button" onclick="changePax(1)"
+                                        class="w-8 h-8 rounded-lg bg-brand-600 hover:bg-brand-700 font-bold text-white">+</button>
                                 </div>
                             </div>
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pemesan</label>
-                            <input type="text" id="customer-name" required placeholder="Nama lengkap Anda" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <input type="text" id="customer-name" required placeholder="Nama lengkap Anda"
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Lokasi Penjemputan (Malang)</label>
-                            <input type="text" id="pickup-point" required placeholder="Contoh: Stasiun Malang / Hotel Ibis" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Lokasi Penjemputan ({{ $trip->meeting_point }})</label>
+                            <input type="text" id="pickup-point" required placeholder="Contoh: Stasiun / Hotel"
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
 
                         <!-- Live Price Summary -->
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
                             <div class="flex justify-between text-slate-500">
-                                <span id="calc-label">{{ 'IDR '.number_format($trip->trip_price,2,',','.') }} × 1 peserta</span>
-                                <span id="calc-subtotal" class="font-semibold text-slate-700">{{ 'IDR '.number_format($trip->trip_price,2,',','.') }}</span>
+                                <span id="calc-label">Rp {{ number_format((float) $trip->price, 0, ',', '.') }} × {{ $trip->min_pax }} peserta</span>
+                                <span id="calc-subtotal" class="font-semibold text-slate-700">
+                                    Rp {{ number_format((float) $trip->price * $trip->min_pax, 0, ',', '.') }}
+                                </span>
                             </div>
                             <div class="flex justify-between text-slate-500">
                                 <span>Biaya Admin</span>
@@ -345,11 +401,14 @@
                             </div>
                             <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
                                 <span class="font-bold text-slate-800 text-sm">Total Estimasi</span>
-                                <span id="calc-total" class="font-heading font-extrabold text-lg text-brand-600">{{ 'IDR '.number_format($trip->trip_price,2,',','.') }}</span>
+                                <span id="calc-total" class="font-heading font-extrabold text-lg text-brand-600">
+                                    Rp {{ number_format((float) $trip->price * $trip->min_pax, 0, ',', '.') }}
+                                </span>
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
+                        <button type="submit"
+                            class="w-full py-3.5 px-6 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
                             <i data-lucide="send" class="w-4 h-4"></i>
                             <span>Pesan Sekarang via WhatsApp</span>
                         </button>
@@ -367,7 +426,8 @@
                         <p class="text-xs text-brand-200 font-medium">Ingin Private Trip?</p>
                         <p class="font-heading font-bold text-sm mt-0.5">Konsultasi Rombongan Anda</p>
                     </div>
-                    <a href="https://wa.me/628551333072" target="_blank" class="px-4 py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-slate-950 font-bold text-xs shrink-0 transition">
+                    <a href="https://wa.me/628551333072" target="_blank"
+                        class="px-4 py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-slate-950 font-bold text-xs shrink-0 transition">
                         Chat WA
                     </a>
                 </div>
@@ -376,73 +436,51 @@
     </section>
 
     <!-- Related Packages Section -->
-    <section class="py-14 bg-white border-t border-slate-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-end justify-between mb-8">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-widest text-brand-600">Pilihan Lainnya</span>
-                    <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">Paket Wisata Populer Lainnya</h2>
+    @if (isset($related_trips) && $related_trips->isNotEmpty())
+        <section class="py-14 bg-white border-t border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-end justify-between mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-brand-600">Pilihan Lainnya</span>
+                        <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">Paket Wisata Populer Lainnya</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    @foreach ($related_trips as $rel)
+                        @php
+                            $rImg = $rel->cover_image_url
+                                ?? 'https://placehold.co/700x450/047857/ffffff?text=' . urlencode($rel->title);
+                        @endphp
+                        <div class="bg-slate-50 rounded-3xl border border-slate-100 overflow-hidden hover:shadow-lg transition flex flex-col justify-between">
+                            <div>
+                                <img src="{{ $rImg }}"
+                                    onerror="this.src='https://placehold.co/700x450/047857/ffffff?text={{ urlencode($rel->title) }}'"
+                                    alt="{{ $rel->title }}" class="w-full h-44 object-cover">
+                                <div class="p-5">
+                                    <span class="text-[11px] font-bold text-brand-600 bg-brand-100 px-2.5 py-0.5 rounded-full">
+                                        {{ $rel->max_quota }} People • {{ $rel->duration_days }} Hari
+                                    </span>
+                                    <h3 class="font-heading font-bold text-base text-slate-900 mt-2">{{ $rel->title }}</h3>
+                                </div>
+                            </div>
+                            <div class="px-5 pb-5 flex items-center justify-between">
+                                <span class="font-heading font-extrabold text-brand-600 text-base">
+                                    Rp {{ number_format((float) $rel->price, 0, ',', '.') }}
+                                </span>
+                                <a href="{{ url('paket-wisata/' . $rel->slug) }}"
+                                    class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-brand-600 hover:text-white text-xs font-bold transition">Detail</a>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Related 1 -->
-                <div class="bg-slate-50 rounded-3xl border border-slate-100 overflow-hidden hover:shadow-lg transition flex flex-col justify-between">
-                    <div>
-                        <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=700&q=80"
-                             onerror="this.src='https://placehold.co/700x450/047857/ffffff?text=Kawah+Ijen'"
-                             alt="Kawah Ijen" class="w-full h-44 object-cover">
-                        <div class="p-5">
-                            <span class="text-[11px] font-bold text-brand-600 bg-brand-100 px-2.5 py-0.5 rounded-full">15 People • 1 Hari</span>
-                            <h3 class="font-heading font-bold text-base text-slate-900 mt-2">Kawah Ijen - MP Malang</h3>
-                        </div>
-                    </div>
-                    <div class="px-5 pb-5 flex items-center justify-between">
-                        <span class="font-heading font-extrabold text-brand-600 text-base">Rp. 350.000,00</span>
-                        <a href="https://wa.me/6285867224494?text=Halo,%20saya%20tertarik%20paket%20Kawah%20Ijen%20MP%20Malang" target="_blank" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-brand-600 hover:text-white text-xs font-bold transition">Booking</a>
-                    </div>
-                </div>
-
-                <!-- Related 2 -->
-                <div class="bg-slate-50 rounded-3xl border border-slate-100 overflow-hidden hover:shadow-lg transition flex flex-col justify-between">
-                    <div>
-                        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=700&q=80"
-                             onerror="this.src='https://placehold.co/700x450/0f766e/ffffff?text=Tourist+Open+Trip'"
-                             alt="Tourist Open Trip Bromo" class="w-full h-44 object-cover">
-                        <div class="p-5">
-                            <span class="text-[11px] font-bold text-brand-600 bg-brand-100 px-2.5 py-0.5 rounded-full">20 People • 1 Hari</span>
-                            <h3 class="font-heading font-bold text-base text-slate-900 mt-2">Tourist Open Trip Bromo Meeting Point Malang</h3>
-                        </div>
-                    </div>
-                    <div class="px-5 pb-5 flex items-center justify-between">
-                        <span class="font-heading font-extrabold text-brand-600 text-base">Rp. 525.000,00</span>
-                        <a href="https://wa.me/6285867224494?text=Halo,%20saya%20tertarik%20paket%20Tourist%20Open%20Trip%20Bromo" target="_blank" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-brand-600 hover:text-white text-xs font-bold transition">Booking</a>
-                    </div>
-                </div>
-
-                <!-- Related 3 -->
-                <div class="bg-slate-50 rounded-3xl border border-slate-100 overflow-hidden hover:shadow-lg transition flex flex-col justify-between">
-                    <div>
-                        <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80"
-                             onerror="this.src='https://placehold.co/700x450/115e59/ffffff?text=Private+Trip+Bromo'"
-                             alt="Private Trip Bromo" class="w-full h-44 object-cover">
-                        <div class="p-5">
-                            <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">5 People • Private</span>
-                            <h3 class="font-heading font-bold text-base text-slate-900 mt-2">Private Trip Bromo - Meeting Point Malang</h3>
-                        </div>
-                    </div>
-                    <div class="px-5 pb-5 flex items-center justify-between">
-                        <span class="font-heading font-extrabold text-brand-600 text-base">Rp. 1.600.000,00</span>
-                        <a href="https://wa.me/6285867224494?text=Halo,%20saya%20tertarik%20paket%20Private%20Trip%20Bromo" target="_blank" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-brand-600 hover:text-white text-xs font-bold transition">Booking</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     <!-- Lightbox Modal -->
-    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-        <button onclick="closeLightbox()" class="absolute top-6 right-6 p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white">
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target === this) closeLightbox()">
+        <button type="button" onclick="closeLightbox()" class="absolute top-6 right-6 p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white">
             <i data-lucide="x" class="w-6 h-6"></i>
         </button>
         <div class="max-w-4xl w-full text-center">
@@ -457,39 +495,173 @@
         <span id="toast-msg">Notifikasi</span>
     </div>
 @endsection
+
 @section('js')
+    @php
+        $schedulesJson = $trip->schedules->map(function ($s) {
+            return [
+                'id'        => $s->id,
+                'date'      => \Carbon\Carbon::parse($s->departure_date)->format('Y-m-d'),
+                'remaining' => max(0, $s->quota_total - $s->quota_booked),
+                'status'    => $s->status,
+            ];
+        })->values();
+    @endphp
+
     <script>
-        const unitPrice = {{ $trip->trip_price }};
-        let currentPax = 1;
+        const unitPrice = {{ (int) $trip->price }};
+        const minPax = {{ (int) $trip->min_pax }};
+        const defaultMaxPax = {{ (int) $trip->max_quota }};
+        let maxPax = defaultMaxPax;
+        const tripCode = @json($trip->code);
+        const tripTitle = @json($trip->title);
+        const schedules = @json($schedulesJson);
+        const hasScheduledDates = schedules.length > 0;
+        let currentPax = minPax;
 
-        // const galleryPhotos = [
-        //     {
-        //         src: "https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1400&q=85",
-        //         caption: "Golden Sunrise Penanjakan / Kingkong Hill — Taman Nasional Bromo Tengger Semeru"
-        //     },
-        //     {
-        //         src: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=85",
-        //         caption: "Kawah Gunung Bromo & Pura Luhur Poten"
-        //     },
-        //     {
-        //         src: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1400&q=85",
-        //         caption: "Eksplorasi Lautan Pasir & Pasir Berbisik"
-        //     },
-        //     {
-        //         src: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1400&q=85",
-        //         caption: "Padang Savana & Bukit Teletubbies Bromo"
-        //     }
-        // ];
-        const galleryPhotos = @json($tripGalleries);
+        // Map jadwal berdasarkan YYYY-MM-DD agar lookup cepat
+        const scheduleMap = {};
+        schedules.forEach(s => {
+            scheduleMap[s.date] = s;
+        });
 
-        // Format Rupiah
-        function formatRupiah(num) {
-            return 'IDR ' + num.toLocaleString('id-ID');
+        const monthNames = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let initialDate = hasScheduledDates ? new Date(schedules[0].date + 'T00:00:00') : new Date(today);
+        let calYear = initialDate.getFullYear();
+        let calMonth = initialDate.getMonth();
+        let selectedDateStr = hasScheduledDates ? schedules[0].date : '';
+
+        function toYMD(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
         }
 
-        // Update Pax & Price Calculation
+        function formatDisplayDate(ymd) {
+            const [y, m, d] = ymd.split('-');
+            return `${parseInt(d)} ${monthNames[parseInt(m) - 1]} ${y}`;
+        }
+
+        function renderCalendar() {
+            const label = document.getElementById('cal-month-label');
+            const grid = document.getElementById('cal-days-grid');
+            label.textContent = `${monthNames[calMonth]} ${calYear}`;
+            grid.innerHTML = '';
+
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.innerHTML += `<div></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cellDate = new Date(calYear, calMonth, day);
+                const ymd = toYMD(cellDate);
+                const isPast = cellDate < today;
+                const sched = scheduleMap[ymd];
+                const isSelected = ymd === selectedDateStr;
+
+                let canSelect = false;
+                let btnClass = 'text-slate-300 cursor-not-allowed';
+                let titleAttr = 'Tidak tersedia';
+
+                if (hasScheduledDates) {
+                    if (sched && sched.status === 'open' && sched.remaining > 0 && !isPast) {
+                        canSelect = true;
+                        titleAttr = `Sisa ${sched.remaining} slot`;
+                        btnClass = isSelected
+                            ? 'bg-brand-600 text-white font-bold shadow-sm'
+                            : 'bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 font-semibold';
+                    }
+                } else {
+                    if (!isPast) {
+                        canSelect = true;
+                        titleAttr = 'Tanggal tersedia';
+                        btnClass = isSelected
+                            ? 'bg-brand-600 text-white font-bold shadow-sm'
+                            : 'bg-white text-slate-700 border border-slate-200 hover:border-brand-400 hover:bg-brand-50';
+                    }
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = day;
+                btn.title = titleAttr;
+                btn.className = `h-8 w-full rounded-lg flex items-center justify-center transition ${btnClass}`;
+
+                if (canSelect) {
+                    btn.onclick = () => selectDate(ymd);
+                } else {
+                    btn.disabled = true;
+                }
+
+                grid.appendChild(btn);
+            }
+
+            updateSelectedInfo();
+        }
+
+        function changeMonth(delta) {
+            calMonth += delta;
+            if (calMonth < 0) {
+                calMonth = 11;
+                calYear--;
+            } else if (calMonth > 11) {
+                calMonth = 0;
+                calYear++;
+            }
+            renderCalendar();
+        }
+
+        function selectDate(ymd) {
+            selectedDateStr = ymd;
+            document.getElementById('trip-date').value = ymd;
+            document.getElementById('cal-error-msg').classList.add('hidden');
+
+            const sched = scheduleMap[ymd];
+            document.getElementById('schedule-id').value = sched ? sched.id : '';
+
+            if (sched) {
+                maxPax = Math.max(minPax, sched.remaining);
+            } else {
+                maxPax = defaultMaxPax;
+            }
+            if (currentPax > maxPax) {
+                currentPax = maxPax;
+            }
+            changePax(0);
+            renderCalendar();
+        }
+
+        function updateSelectedInfo() {
+            const infoEl = document.getElementById('cal-selected-info');
+            if (!selectedDateStr) {
+                infoEl.textContent = 'Belum ada tanggal dipilih';
+                return;
+            }
+            const sched = scheduleMap[selectedDateStr];
+            if (sched) {
+                infoEl.textContent = `${formatDisplayDate(selectedDateStr)} (Sisa ${sched.remaining} slot)`;
+            } else {
+                infoEl.textContent = formatDisplayDate(selectedDateStr);
+            }
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + num.toLocaleString('id-ID');
+        }
+
         function changePax(delta) {
-            currentPax = Math.max(1, Math.min(20, currentPax + delta));
+            currentPax = Math.max(minPax, Math.min(maxPax, currentPax + delta));
             const total = unitPrice * currentPax;
 
             document.getElementById('pax-display').textContent = currentPax;
@@ -498,20 +670,24 @@
             document.getElementById('calc-total').textContent = formatRupiah(total);
         }
 
-        // Direct WhatsApp Booking
         function handleDirectBooking(e) {
             e.preventDefault();
             const date = document.getElementById('trip-date').value;
+            if (!date) {
+                document.getElementById('cal-error-msg').classList.remove('hidden');
+                return;
+            }
+
             const name = document.getElementById('customer-name').value;
             const pickup = document.getElementById('pickup-point').value;
             const total = formatRupiah(unitPrice * currentPax);
 
-            const text = `Halo Pesona Plesiran Indonesia,%0A%0ASaya ingin booking paket wisata:%0A• *Kode Paket:* TRIP54065%0A• *Nama Paket:* Open Trip Bromo - Meeting Point Malang%0A• *Tanggal Trip:* ${date}%0A• *Jumlah Peserta:* ${currentPax} Orang%0A• *Total Estimasi:* ${total}%0A• *Nama Pemesan:* ${name}%0A• *Titik Jemput:* ${pickup}%0A%0AMohon konfirmasi slotnya. Terima kasih!`;
+            const text =
+                `Halo Pesona Plesiran Indonesia,%0A%0ASaya ingin booking paket wisata:%0A• *Kode Paket:* ${encodeURIComponent(tripCode)}%0A• *Nama Paket:* ${encodeURIComponent(tripTitle)}%0A• *Tanggal Trip:* ${encodeURIComponent(formatDisplayDate(date))}%0A• *Jumlah Peserta:* ${currentPax} Orang%0A• *Total Estimasi:* ${encodeURIComponent(total)}%0A• *Nama Pemesan:* ${encodeURIComponent(name)}%0A• *Titik Jemput:* ${encodeURIComponent(pickup)}%0A%0AMohon konfirmasi slotnya. Terima kasih!`;
 
             window.open(`https://wa.me/6285867224494?text=${text}`, '_blank');
         }
 
-        // Tab Switcher
         function switchTab(tabName) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(b => {
@@ -525,11 +701,9 @@
             activeBtn.classList.add('text-brand-600', 'border-brand-600', 'font-bold');
         }
 
-        // Lightbox Gallery
-        function openLightbox(index) {
-            const item = galleryPhotos[index] || galleryPhotos[0];
-            document.getElementById('lightbox-img').src = item.src;
-            document.getElementById('lightbox-caption').textContent = item.caption;
+        function openLightbox(src, caption) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption;
             document.getElementById('lightbox-modal').classList.remove('hidden');
         }
 
@@ -537,15 +711,20 @@
             document.getElementById('lightbox-modal').classList.add('hidden');
         }
 
-        // Share / Copy URL
         function shareTrip() {
-            const dummy = document.createElement('input');
-            dummy.value = window.location.href;
-            document.body.appendChild(dummy);
-            dummy.select();
-            document.execCommand('copy');
-            document.body.removeChild(dummy);
-            showToast('Link paket wisata ({{ $trip->trip_code }}) berhasil disalin!');
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    showToast(`Link paket wisata (${tripCode}) berhasil disalin!`);
+                });
+            } else {
+                const dummy = document.createElement('input');
+                dummy.value = window.location.href;
+                document.body.appendChild(dummy);
+                dummy.select();
+                document.execCommand('copy');
+                document.body.removeChild(dummy);
+                showToast(`Link paket wisata (${tripCode}) berhasil disalin!`);
+            }
         }
 
         function showToast(msg) {
@@ -555,13 +734,24 @@
             setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
-        // Mobile menu toggle
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-            document.getElementById('mobile-menu').classList.toggle('hidden');
-        });
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
+            if (selectedDateStr) {
+                selectDate(selectedDateStr);
+            } else {
+                renderCalendar();
+            }
+
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
         });
     </script>
 @endsection

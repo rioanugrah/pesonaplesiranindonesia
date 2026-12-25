@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="">
+<html lang="id" class="">
 
 <head>
     <meta charset="UTF-8">
@@ -8,6 +8,9 @@
     <meta name="description" content="@yield('description')">
     {{-- <link rel="stylesheet" href="assets/css/app.css"> --}}
     <link rel="stylesheet" href="{{ asset('backend/v3/assets/css/app.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('frontend/assets/img/logo/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('frontend/assets/img/logo/favicon.png') }}">
+    <link rel="apple-touch-icon-precomposed" href="{{ asset('frontend/assets/img/logo/logo_plesiran_black.webp') }}">
     {{-- <link rel="stylesheet" href="assets/css/tailwind.css"> --}}
     {{-- <link rel="stylesheet" href="{{ asset('backend/v3/assets/css/tailwind.css') }}"> --}}
     <script src="https://cdn.tailwindcss.com"></script>

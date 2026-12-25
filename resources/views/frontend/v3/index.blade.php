@@ -272,7 +272,7 @@ Pesona Plesiran Indonesia
                             </div>
                         </div>
 
-                        <a href="{{ url('/trip/' . $trip->slug) }}" class="block">
+                        <a href="{{ route('frontend.paketWisata.detail',['slug' => $trip->slug]) }}" class="block">
                             <h3 class="font-heading font-bold text-slate-900 text-base leading-snug group-hover:text-brand-600 transition line-clamp-2">
                                 {{ $trip->title }}
                             </h3>

@@ -16,14 +16,14 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
         Route::get('kontak-kami', 'kontak')->name('frontend.kontak');
         Route::prefix('trip')->group(function(){
             Route::get('/', 'paketWisata')->name('frontend.paketWisata');
-            Route::get('{id}', 'detail')->name('frontend.detail');
+            Route::get('{slug}', 'paketWisataDetail')->name('frontend.paketWisata.detail');
         });
     });
     
     // Route::group(['prefix' => 'admin', 'name' => 'admin.', 'middleware' => 'auth'], function () {
     Route::prefix('admin')
         ->name('admin.')
-        ->middleware(['auth'])
+        ->middleware(['auth','role:Administrator'])
         ->group(function () {
             
         Route::controller(App\Http\Controllers\V3\Admin\DashboardController::class)->group(function () {
@@ -75,7 +75,7 @@ Route::domain(parse_url(env('APP_URL'), PHP_URL_HOST))->group(function () {
 
     Route::prefix('b')
         ->name('users.')
-        ->middleware(['auth', 'throttle:10,1'])
+        ->middleware(['auth', 'throttle:10,1', 'role:Users'])
         ->group(function () {
         Route::controller(App\Http\Controllers\V3\Users\DashboardController::class)->group(function () {
             Route::prefix('dashboard')->group(function () {

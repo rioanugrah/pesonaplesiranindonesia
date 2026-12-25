@@ -19,7 +19,7 @@ use Storage;
 class FrontendController extends Controller
 {
     function __construct(
-        Trip $trip
+        V3TourPackage $trip
     )
     {
         $this->trip = $trip;
@@ -126,36 +126,35 @@ class FrontendController extends Controller
         return view('frontend.v3.paketWisata',$data);
     }
 
-    public function detail($id)
+    public function paketWisataDetail($slug)
     {
-        // $data['trip'] = $this->trip->findOrFail($id)->toResource(FrontendTripResource::class);
-        $data['trip'] = new FrontendTripsResource($this->trip->where('id',$id)
-                                                            ->where('status','Active')
-                                                            ->first());
-        // $tripModel = $this->trip->where('id',$id)
-        //                         ->where('status','Active')
-        //                         ->first();
-        // $trip = new FrontendTripsResource($tripModel);
-        // return view('frontend.v3.trips.testview',compact('trip'));
+        $trip = $this->trip->with([
+                'destination',
+                'highlights' => fn ($q) => $q->orderBy('sort_order'),
+                'facilities' => fn ($q) => $q->orderBy('sort_order'),
+                'itineraries' => fn ($q) => $q->orderBy('day_number')->orderBy('sort_order'),
+                'schedules' => fn ($q) => $q->where('status', 'open')
+                                            ->whereDate('departure_date', '>=', now())
+                                            ->orderBy('departure_date'),
+            ])
+            ->where('slug', $slug)
+            ->where('status', 'active')
+            ->first();
 
-        if(empty($data['trip']))
-        {
-            return redirect()->back()->with('error','Trip Tidak Ditemukan');   
+        if (!$trip) {
+            return redirect()->back()->with('error', 'Trip Tidak Ditemukan');
         }
 
-        // dd($data['trip']);
+        $data['trip'] = $trip;
 
-        // dd(json_decode($data['trip']['trip_gallery']));
+        // Paket wisata populer lainnya (exclude paket yang sedang dibuka)
+        $data['related_trips'] = $this->trip->with('destination')
+            ->where('id', '!=', $trip->id)
+            ->where('status', 'active')
+            ->orderByDesc('is_popular')
+            ->limit(3)
+            ->get();
 
-        foreach (json_decode($data['trip']['trip_gallery']) as $key => $tripGallery) {
-            $data['tripGalleries'][] = [
-                'src' => $tripGallery->trip_gallery,
-                'caption' => $data['trip']['trip_name']
-            ];
-        }
-
-        // dd($data);
-
-        return view('frontend.v3.trips.detail',$data);
+        return view('frontend.v3.trips.detail', $data);
     }
 }

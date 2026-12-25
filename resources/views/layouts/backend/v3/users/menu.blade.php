@@ -1,4 +1,4 @@
-<a href="dashboard" id="sidebar-logo" class="flex items-center h-16 px-4 border-b"
+<a href="{{ route('users.b.home') }}" id="sidebar-logo" class="flex items-center h-16 px-4 border-b"
     style="border-color:var(--border);flex-shrink:0;text-decoration:none;transition:background 0.15s;"
     onmouseover="this.style.background='var(--background)'" onmouseout="this.style.background='transparent'">
     <div class="flex items-center gap-3 min-w-0">
