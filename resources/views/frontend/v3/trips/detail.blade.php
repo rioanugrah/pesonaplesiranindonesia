@@ -395,10 +395,6 @@
                                     Rp {{ number_format((float) $trip->price * $trip->min_pax, 0, ',', '.') }}
                                 </span>
                             </div>
-                            <div class="flex justify-between text-slate-500">
-                                <span>Biaya Admin</span>
-                                <span class="text-brand-600 font-semibold">Gratis</span>
-                            </div>
                             <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
                                 <span class="font-bold text-slate-800 text-sm">Total Estimasi</span>
                                 <span id="calc-total" class="font-heading font-extrabold text-lg text-brand-600">
