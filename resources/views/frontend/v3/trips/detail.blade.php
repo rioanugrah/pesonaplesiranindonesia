@@ -464,7 +464,7 @@
                                 <span class="font-heading font-extrabold text-brand-600 text-base">
                                     Rp {{ number_format((float) $rel->price, 0, ',', '.') }}
                                 </span>
-                                <a href="{{ url('paket-wisata/' . $rel->slug) }}"
+                                <a href="{{ route('frontend.paketWisata.detail',['slug' => $rel->slug]) }}"
                                     class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-brand-600 hover:text-white text-xs font-bold transition">Detail</a>
                             </div>
                         </div>
