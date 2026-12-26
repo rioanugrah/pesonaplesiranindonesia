@@ -64,10 +64,17 @@
 
             <!-- Auth & Action Buttons -->
             <div class="hidden md:flex items-center space-x-3">
+                @auth
+                <button onclick="window.location.href='{{ auth()->user()->hasRole('Administrator') ? route('admin.dashboard') : route('users.b.home') }}'"
+                    class="px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-brand-600 rounded-xl hover:bg-slate-100 transition">
+                    Dashboard
+                </button>
+                @else
                 <button onclick="window.location.href='{{ route('login') }}'"
                     class="px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-brand-600 rounded-xl hover:bg-slate-100 transition">
                     Login / Register
                 </button>
+                @endauth
                 <a href="#paket"
                     class="px-5 py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md shadow-brand-600/20 transition flex items-center gap-2">
                     <span>Pesan Trip</span>

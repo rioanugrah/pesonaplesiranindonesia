@@ -28,7 +28,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/dashboard';
+    // protected $redirectTo = '/dashboard';
     protected $maxAttempts = 3;
     protected $decayMinutes = 2;
 
@@ -57,18 +57,35 @@ class LoginController extends Controller
         ]);
     }
 
+    // protected function redirectTo()
+    // {
+    //     $user = auth()->user();
+
+    //     return match (true) {
+    //         $user->hasRole('Administrator') => 'admin/dashboard',
+    //         $user->hasRole('Users')       => 'b/dashboard',
+    //         default                       => '/',
+    //     };
+    // }
+
     protected function authenticated(Request $request, $user)
     {
         // return redirect('/dashboard');
         // return redirect()->intended('');
-        if (\Auth::user()->hasRole('Administrator')) {
-            return redirect(route('admin.dashboard'));
-        }elseif(\Auth::user()->hasRole('Partnership')) {
-            return redirect(route('member.dashboard'));
-        }
-        else{
-            return redirect(route('users.bookings.index'));
-        }
+
+        // if (\Auth::user()->hasRole('Administrator')) {
+        //     return redirect(route('admin.dashboard'));
+        // }elseif(\Auth::user()->hasRole('Partnership')) {
+        //     return redirect(route('member.dashboard'));
+        // }
+        // else{
+        //     return redirect(route('users.bookings.index'));
+        // }
+        return match (true) {
+            $user->hasRole('Administrator') => redirect()->route('admin.dashboard'),
+            $user->hasRole('Users')         => redirect()->route('users.b.home'),
+            default                         => redirect()->route('frontend.index'),
+        };
     }
 
     public function logout(Request $request)
