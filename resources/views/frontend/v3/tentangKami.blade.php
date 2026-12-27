@@ -257,10 +257,10 @@ Tentang Kami
                             FD
                         </div>
                     </div>
-                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Fabrizio Danindra K.</h3>
+                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Fabrizio Danindra Kurniawan, S.Tr.Par</h3>
                     <span
                         class="inline-block mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700">
-                        Chief Marketing Officer
+                        Chief Executive Officer
                     </span>
                     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
                         Mengembangkan strategi pemasaran digital, kemitraan destinasi, dan pengalaman pelanggan milenial.
@@ -289,7 +289,7 @@ Tentang Kami
                             BG
                         </div>
                     </div>
-                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Bima Gani S.</h3>
+                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Bima Gani Saputra, A.Md</h3>
                     <span
                         class="inline-block mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800">
                         Chief Operating Officer
@@ -322,7 +322,7 @@ Tentang Kami
                             RA
                         </div>
                     </div>
-                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Rio Anugrah A.S</h3>
+                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Rio Anugrah Adam Saputra, A.Md</h3>
                     <span class="inline-block mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-800">
                         Chief Technology Officer
                     </span>
