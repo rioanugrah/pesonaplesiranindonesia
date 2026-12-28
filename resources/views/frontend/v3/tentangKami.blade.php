@@ -263,7 +263,7 @@ Tentang Kami
                         Chief Executive Officer
                     </span>
                     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-                        Mengembangkan strategi pemasaran digital, kemitraan destinasi, dan pengalaman pelanggan milenial.
+                        Bertanggung jawab dalam menentukan arah dan strategi perusahaan, memimpin operasional, serta mengawasi pencapaian target bisnis. Mengembangkan strategi pemasaran, meningkatkan brand awareness, memperluas jaringan dan peluang bisnis, mengelola promosi serta penjualan, dan memastikan pertumbuhan perusahaan secara berkelanjutan serta mencapai target pendapatan dan profitabilitas.
                     </p>
                     <div class="flex justify-center gap-2.5 mt-5">
                         <a href="#" aria-label="Instagram"
