@@ -1,6 +1,6 @@
 @extends('layouts.frontend.v3.app')
 @section('title')
-Tentang Kami
+    Tentang Kami
 @endsection
 @section('description')
     Pesona Plesiran Indonesia adalah Platform Digital Marketing milenial yang menyediakan kemudahan dalam mendapat informasi
@@ -245,25 +245,28 @@ Tentang Kami
             </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <!-- Member 1: CMO -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <!-- Member 1: CEO -->
             <div
-                class="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 text-center group">
-                <div class="h-32 bg-gradient-to-br from-brand-700 to-brand-900 relative"></div>
-                <div class="px-6 pb-8 -mt-14 relative">
-                    <div class="w-28 h-28 rounded-3xl bg-white p-1.5 shadow-lg mx-auto">
-                        <div
-                            class="w-full h-full rounded-2xl bg-gradient-to-br from-brand-100 to-emerald-200 text-brand-800 font-heading font-extrabold text-2xl flex items-center justify-center">
-                            FD
-                        </div>
+                class="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 text-center group flex flex-col">
+                <div class="h-36 bg-gradient-to-br from-brand-700 to-brand-900 relative"></div>
+                <div class="px-6 pb-8 -mt-20 relative flex-1 flex flex-col">
+                    <!-- Ukuran foto diperbesar menjadi w-40 h-40 -->
+                    <div class="w-48 h-48 rounded-3xl bg-white p-2 shadow-xl mx-auto">
+                        <img src="{{ asset('fotoProfile/profile_dani.jpg') }}" alt="Fabrizio Danindra Kurniawan"
+                            class="w-full h-full rounded-2xl object-cover object-top bg-gradient-to-br from-brand-100 to-emerald-200 transition duration-300 group-hover:scale-[1.03]">
                     </div>
-                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Fabrizio Danindra Kurniawan, S.Tr.Par</h3>
+                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-5">Fabrizio Danindra Kurniawan,
+                        S.Tr.Par</h3>
                     <span
-                        class="inline-block mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700">
+                        class="inline-block mx-auto mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700">
                         Chief Executive Officer
                     </span>
-                    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-                        Bertanggung jawab dalam menentukan arah dan strategi perusahaan, memimpin operasional, serta mengawasi pencapaian target bisnis. Mengembangkan strategi pemasaran, meningkatkan brand awareness, memperluas jaringan dan peluang bisnis, mengelola promosi serta penjualan, dan memastikan pertumbuhan perusahaan secara berkelanjutan serta mencapai target pendapatan dan profitabilitas.
+                    <p class="text-xs text-slate-500 mt-3 leading-relaxed flex-1">
+                        Bertanggung jawab dalam menentukan arah dan strategi perusahaan, memimpin operasional, serta
+                        mengawasi pencapaian target bisnis. Mengembangkan strategi pemasaran, meningkatkan brand awareness,
+                        memperluas jaringan dan peluang bisnis, mengelola promosi serta penjualan, dan memastikan
+                        pertumbuhan perusahaan secara berkelanjutan serta mencapai target pendapatan dan profitabilitas.
                     </p>
                     <div class="flex justify-center gap-2.5 mt-5">
                         <a href="#" aria-label="Instagram"
@@ -280,21 +283,20 @@ Tentang Kami
 
             <!-- Member 2: COO -->
             <div
-                class="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 text-center group">
-                <div class="h-32 bg-gradient-to-br from-emerald-700 to-slate-900 relative"></div>
-                <div class="px-6 pb-8 -mt-14 relative">
-                    <div class="w-28 h-28 rounded-3xl bg-white p-1.5 shadow-lg mx-auto">
-                        <div
-                            class="w-full h-full rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 text-amber-800 font-heading font-extrabold text-2xl flex items-center justify-center">
-                            BG
-                        </div>
+                class="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 text-center group flex flex-col">
+                <div class="h-36 bg-gradient-to-br from-emerald-700 to-slate-900 relative"></div>
+                <div class="px-6 pb-8 -mt-20 relative flex-1 flex flex-col">
+                    <!-- Ukuran foto diperbesar menjadi w-40 h-40 -->
+                    <div class="w-48 h-48 rounded-3xl bg-white p-2 shadow-xl mx-auto">
+                        <img src="{{ asset('fotoProfile/profile_bima.jpg') }}" alt="Bima Gani Saputra"
+                            class="w-full h-full rounded-2xl object-cover object-top bg-gradient-to-br from-brand-100 to-emerald-200 transition duration-300 group-hover:scale-[1.03]">
                     </div>
-                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Bima Gani Saputra, A.Md</h3>
+                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-5">Bima Gani Saputra, A.Md</h3>
                     <span
-                        class="inline-block mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800">
+                        class="inline-block mx-auto mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800">
                         Chief Operating Officer
                     </span>
-                    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+                    <p class="text-xs text-slate-500 mt-3 leading-relaxed flex-1">
                         Memastikan standar kualitas operasional lapangan, armada transportasi, dan kenyamanan setiap peserta
                         trip.
                     </p>
@@ -313,20 +315,20 @@ Tentang Kami
 
             <!-- Member 3: CTO -->
             <div
-                class="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 text-center group">
-                <div class="h-32 bg-gradient-to-br from-slate-800 to-brand-900 relative"></div>
-                <div class="px-6 pb-8 -mt-14 relative">
-                    <div class="w-28 h-28 rounded-3xl bg-white p-1.5 shadow-lg mx-auto">
-                        <div
-                            class="w-full h-full rounded-2xl bg-gradient-to-br from-sky-100 to-sky-200 text-sky-800 font-heading font-extrabold text-2xl flex items-center justify-center">
-                            RA
-                        </div>
+                class="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 text-center group flex flex-col">
+                <div class="h-36 bg-gradient-to-br from-slate-800 to-brand-900 relative"></div>
+                <div class="px-6 pb-8 -mt-20 relative flex-1 flex flex-col">
+                    <!-- Ukuran foto diperbesar menjadi w-40 h-40 -->
+                    <div class="w-48 h-48 rounded-3xl bg-white p-2 shadow-xl mx-auto">
+                        <img src="{{ asset('fotoProfile/profile_rio.jpg') }}" alt="Bima Gani Saputra"
+                            class="w-full h-full rounded-2xl object-cover object-top bg-gradient-to-br from-brand-100 to-emerald-200 transition duration-300 group-hover:scale-[1.03]">
                     </div>
-                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-4">Rio Anugrah Adam Saputra, A.Md</h3>
-                    <span class="inline-block mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-800">
+                    <h3 class="font-heading font-extrabold text-lg text-slate-900 mt-5">Rio Anugrah Adam Saputra, A.Md</h3>
+                    <span
+                        class="inline-block mx-auto mt-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-800">
                         Chief Technology Officer
                     </span>
-                    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+                    <p class="text-xs text-slate-500 mt-3 leading-relaxed flex-1">
                         Memimpin pengembangan teknologi platform reservasi digital untuk mempermudah akses wisata
                         se-Indonesia.
                     </p>
@@ -376,8 +378,9 @@ Tentang Kami
     </section>
 @endsection
 @section('js')
-<script>
-    lucide.createIcons();
+    <script>
+        lucide.createIcons();
+
         function openAuthModal() {
             document.getElementById('auth-modal').classList.remove('hidden');
         }
