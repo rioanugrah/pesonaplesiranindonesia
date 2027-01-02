@@ -268,16 +268,6 @@
                         memperluas jaringan dan peluang bisnis, mengelola promosi serta penjualan, dan memastikan
                         pertumbuhan perusahaan secara berkelanjutan serta mencapai target pendapatan dan profitabilitas.
                     </p>
-                    <div class="flex justify-center gap-2.5 mt-5">
-                        <a href="#" aria-label="Instagram"
-                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-600 hover:text-white flex items-center justify-center transition">
-                            <i data-lucide="instagram" class="w-4 h-4"></i>
-                        </a>
-                        <a href="#" aria-label="LinkedIn"
-                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-600 hover:text-white flex items-center justify-center transition">
-                            <i data-lucide="linkedin" class="w-4 h-4"></i>
-                        </a>
-                    </div>
                 </div>
             </div>
 
@@ -300,16 +290,6 @@
                         Memastikan standar kualitas operasional lapangan, armada transportasi, dan kenyamanan setiap peserta
                         trip.
                     </p>
-                    <div class="flex justify-center gap-2.5 mt-5">
-                        <a href="#" aria-label="Instagram"
-                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-600 hover:text-white flex items-center justify-center transition">
-                            <i data-lucide="instagram" class="w-4 h-4"></i>
-                        </a>
-                        <a href="#" aria-label="LinkedIn"
-                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-600 hover:text-white flex items-center justify-center transition">
-                            <i data-lucide="linkedin" class="w-4 h-4"></i>
-                        </a>
-                    </div>
                 </div>
             </div>
 
@@ -332,16 +312,6 @@
                         Memimpin pengembangan teknologi platform reservasi digital untuk mempermudah akses wisata
                         se-Indonesia.
                     </p>
-                    <div class="flex justify-center gap-2.5 mt-5">
-                        <a href="#" aria-label="Instagram"
-                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-600 hover:text-white flex items-center justify-center transition">
-                            <i data-lucide="instagram" class="w-4 h-4"></i>
-                        </a>
-                        <a href="#" aria-label="LinkedIn"
-                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-600 hover:text-white flex items-center justify-center transition">
-                            <i data-lucide="linkedin" class="w-4 h-4"></i>
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>
